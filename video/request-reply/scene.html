@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Request and Reply video</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE cinematic product film, calm and confident, a junior developer can follow it with the sound off
+   IDEA a launch film for an integration: problem, reveal, how it works, what can go wrong, proof (Pattern 1: Request and Reply)
+   PICTURE 1920x1080 dark-teal stage, glass cards, real request/response cards, a mock OMS screen, the real intdev screenshot
+   COLOUR deep teal ground, coral accent, green for success, red for 401, amber for 400
+   TYPE Plus Jakarta Sans for everything, JetBrains Mono for HTTP, Caveat for the handwritten notepad */
+html,body{margin:0;background:#000}
+#stage{width:1920px;height:1080px;position:relative;overflow:hidden;background:#0a242d;font-family:"Plus Jakarta Sans",Inter,sans-serif;color:#eef4f4}
+.blob{position:absolute;border-radius:50%;filter:blur(110px)}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.45));pointer-events:none}
+.tint{position:absolute;inset:0;opacity:0}
+.sc{position:absolute;inset:0;opacity:0;transform-origin:50% 50%}
+.in{position:absolute;opacity:0}
+.rel{position:relative}
+.glass{background:rgba(255,255,255,.065);border:1px solid rgba(255,255,255,.13);border-radius:28px;box-shadow:0 40px 90px rgba(0,0,0,.35)}
+h1,h2{margin:0;font-weight:800;letter-spacing:-.03em;line-height:1.02}
+.co{color:#f2836b}.gr{color:#4fd1a1}.rd{color:#ff6b78}.am{color:#f5b84a}
+.eye{font-size:26px;font-weight:700;color:#f2836b;letter-spacing:.12em}
+.lead{font-size:36px;line-height:1.4;color:#b9cdd0;font-weight:500}
+.pill{display:inline-flex;align-items:center;gap:14px;padding:16px 30px;border-radius:999px;background:rgba(6,18,22,.72);border:1px solid rgba(255,255,255,.16);font-size:30px;font-weight:600;white-space:nowrap;box-shadow:0 18px 40px rgba(0,0,0,.3)}
+.dot{width:14px;height:14px;border-radius:50%;background:#4fd1a1;flex:none}
+.mono{font-family:"JetBrains Mono",monospace}
+.code{font-family:"JetBrains Mono",monospace;font-size:25px;line-height:1.55;white-space:pre;color:#dfe9ea}
+.k{color:#7fd3dc}.s{color:#f6c38b}.n{color:#c9a7ff}.m{color:#8aa3a8}
+.chip{display:inline-block;padding:8px 18px;border-radius:10px;font-weight:700;font-size:26px;font-family:"JetBrains Mono",monospace}
+.c-ok{background:#163f33;color:#6ee7b7;border:1px solid #2f7a5f}.c-bad{background:#4a1820;color:#ff9aa4;border:1px solid #8a2d3a}.c-amb{background:#4a3410;color:#ffd38a;border:1px solid #8a6420}
+/* s1 */
+.lab{font-size:24px;font-weight:700;color:#9fc0c4;letter-spacing:.08em;display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.badge{background:#f2836b;color:#2a0f08;border-radius:999px;padding:4px 14px;font-size:20px;letter-spacing:0}
+.orow{position:relative;display:grid;grid-template-columns:170px 1fr auto;gap:18px;align-items:center;background:#eef3f3;color:#14262b;border-radius:16px;padding:18px 22px;margin-top:14px;font-size:25px}
+.orow b{font-family:"JetBrains Mono",monospace;font-size:23px}
+.orow i{font-style:normal;font-weight:700}
+.note{width:100%;height:100%;background:#fbf3d6;border-radius:10px;box-shadow:0 40px 90px rgba(0,0,0,.45);transform:rotate(-2.5deg);border-left:14px solid #c9a15a;background-image:repeating-linear-gradient(transparent 0 61px,#e7dcb8 61px 63px);padding:34px 40px;box-sizing:border-box;font-family:Caveat,cursive;font-size:46px;color:#3b2f22;line-height:62px}
+.note .l{position:relative;opacity:0}
+.x{color:#c0392b;text-decoration:line-through}
+.rq{color:#c0392b}
+/* s2 */
+.pain{width:440px;height:400px;padding:36px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;transform:perspective(1200px) rotateY(9deg) rotateX(4deg)}
+.pain h3{margin:0;font-size:46px;font-weight:800;text-align:center}
+.tag{position:absolute;top:-18px;right:24px;background:#e8604a;color:#fff;font-weight:800;font-size:20px;letter-spacing:.08em;padding:8px 16px;border-radius:10px;transform:rotate(4deg)}
+.vis{height:190px;display:grid;place-items:center}
+.mini{background:#eef3f3;color:#14262b;border-radius:12px;padding:12px 20px;font-size:24px;font-weight:600}
+/* s4 */
+.node{width:260px;height:250px;box-sizing:border-box;padding:28px 20px;text-align:center;transition:none}
+.node .ic{width:84px;height:84px;margin:0 auto 18px;border-radius:22px;display:grid;place-items:center;background:rgba(58,166,176,.18)}
+.node b{display:block;font-size:30px}
+.node small{display:block;font-size:21px;color:#9fc0c4;margin-top:6px}
+#pk{position:absolute;top:478px;width:56px;height:56px;margin-left:-28px;border-radius:50%;background:#f2836b;box-shadow:0 0 0 10px rgba(242,131,107,.22),0 0 60px #f2836b;display:grid;place-items:center;font-weight:800;font-size:17px;color:#2a0f08;opacity:0}
+/* terminal */
+.term{border-radius:22px;background:#071419;border:1px solid rgba(255,255,255,.12);box-shadow:0 50px 100px rgba(0,0,0,.5);overflow:hidden}
+.tbar{height:54px;background:#0f2229;display:flex;align-items:center;gap:12px;padding:0 22px;font-size:21px;color:#8aa3a8}
+.tbar i{width:15px;height:15px;border-radius:50%;background:#ff5f57}.tbar i+i{background:#febc2e}.tbar i+i+i{background:#28c840}
+.tbody{padding:28px 34px}
+/* s6 OMS */
+.oms{border-radius:22px;background:#f4f7f6;color:#14262b;overflow:hidden;box-shadow:0 50px 100px rgba(0,0,0,.5)}
+.oms .tbar{background:#e4ebe9;color:#5a6b70}
+.omsh{display:flex;align-items:center;gap:26px;background:#1f6b4a;color:#fff;padding:18px 30px;font-size:24px}
+.omsh b{font-size:30px}
+.otab{display:grid;grid-template-columns:140px 1fr 150px 100px 230px;align-items:center;gap:16px;padding:16px 30px;font-size:23px;border-bottom:1px solid #dde5e2}
+.otab.h{font-size:19px;color:#6a7b80;font-weight:700}
+.spill{display:inline-block;border-radius:999px;padding:5px 16px;font-weight:700;font-size:20px;background:#fff1cf;color:#7a5200}
+.btn{display:inline-block;border-radius:10px;padding:12px 18px;font-weight:700;font-size:21px;text-align:center}
+#cur6{position:absolute;width:40px;height:40px;opacity:0;z-index:5}
+#rip6{position:absolute;width:20px;height:20px;border-radius:50%;border:4px solid #f2836b;opacity:0;z-index:4}
+/* s7 */
+.rec{background:#fff;color:#14262b;border-radius:24px;padding:36px 40px;box-sizing:border-box;box-shadow:0 50px 100px rgba(0,0,0,.5)}
+.rec .f{display:grid;grid-template-columns:230px 1fr;padding:14px 0;border-bottom:1px solid #e3e8ea;font-size:26px}
+.rec .f span{color:#6a7b80}
+/* s10 */
+.st{width:450px;height:150px;box-sizing:border-box;padding:24px 32px;display:flex;align-items:center;gap:28px}
+.st b{font-family:"JetBrains Mono",monospace;font-size:66px}
+.st span{font-size:28px;font-weight:600;line-height:1.25}
+/* s11 */
+.lg{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:start;font-size:22px;margin-top:16px;position:relative}
+.lg .chip{font-size:22px;padding:4px 0;text-align:center}
+.lg span{font-family:"JetBrains Mono",monospace;color:#c7d6d8;line-height:1.4}
+#hl11{position:absolute;border:4px solid #f2836b;border-radius:10px;box-shadow:0 0 0 9999px rgba(5,15,20,.35)}
+#blur11{position:absolute;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);background:rgba(255,255,255,.35);border-radius:6px;display:grid;place-items:center;font-size:17px;font-weight:700;color:#073c73}
+/* subtitles */
+#sub{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);max-width:1560px;text-align:center;font-size:34px;font-weight:600;line-height:1.35;padding:12px 30px;border-radius:16px;background:rgba(0,0,0,.5);color:#fff;opacity:0}
+#black{position:absolute;inset:0;background:#000;opacity:0}
+
+/* pattern 1 additions */
+.fld{position:relative;display:grid;grid-template-columns:200px 1fr;align-items:center;background:#eef3f3;color:#14262b;border-radius:16px;padding:18px 24px;margin-top:14px;font-size:27px}
+.fld span{color:#6a7b80;font-size:22px;font-weight:600}
+.wv{text-decoration:underline wavy #e0484f;text-underline-offset:6px;color:#8a1c2a}
+.cred{width:470px;height:300px;box-sizing:border-box;padding:34px;display:flex;flex-direction:column;gap:10px}
+.cred b{font-size:38px}
+.cred .mono{font-size:24px;color:#f6c38b}
+.cred small{font-size:24px;color:#9fc0c4;margin-top:auto}
+.lwc{background:#fff;color:#14262b;border-radius:20px;padding:26px 30px;box-sizing:border-box;box-shadow:0 50px 100px rgba(0,0,0,.5)}
+.lwh{font-size:26px;font-weight:600;display:flex;align-items:center;gap:12px}
+.pin{width:26px;height:26px;border-radius:50%;background:#4bb543;box-shadow:inset 0 0 0 7px #4bb543,inset 0 0 0 13px #fff}
+.lwr{display:grid;grid-template-columns:200px 1fr auto;gap:18px;align-items:end;margin-top:16px}
+.lwr small{display:block;font-size:18px;font-weight:700;margin-bottom:6px}
+.inp{border:1px solid #9aa3b0;border-radius:8px;padding:10px 14px;font-size:22px}
+.lb{background:#0b5cab;color:#fff;border-radius:999px;padding:11px 22px;font-weight:700;font-size:20px}
+.lres{display:flex;justify-content:space-between;align-items:center;border:1px solid #dfe3ea;border-radius:10px;padding:14px 18px;margin-top:16px;font-size:23px}
+.lb2{border:1px solid #9aa3b0;border-radius:999px;padding:8px 18px;font-weight:700;font-size:19px;color:#0b5cab}
+.shot11{position:absolute;inset:0;width:1080px;height:551px;display:block;opacity:0}
+</style>
+</head>
+<body>
+<div id="stage">
+ <div class="blob" id="b1" style="width:900px;height:900px;background:#1b6672;opacity:.75"></div>
+ <div class="blob" id="b2" style="width:760px;height:760px;background:#a8574a;opacity:.38"></div>
+ <div class="blob" id="b3" style="width:700px;height:700px;background:#0f5160;opacity:.7"></div>
+ <div class="tint" id="tR" style="background:radial-gradient(ellipse at 50% 60%,rgba(200,40,60,.32),transparent 65%)"></div>
+ <div class="tint" id="tA" style="background:radial-gradient(ellipse at 50% 60%,rgba(220,150,40,.28),transparent 65%)"></div>
+
+ <!-- 1. Problem -->
+ <section class="sc" id="s1" data-a="0" data-b="10">
+  <div class="in glass" data-t="0.2" style="left:140px;top:120px;width:700px;padding:34px 36px 40px;box-sizing:border-box">
+   <div class="lab">ACCOUNT &middot; BILLING ADDRESS <span class="badge">typed by hand</span></div>
+   <div class="fld in rel" data-t="0.7" data-fx="up"><span>Street</span><b>9505 Wilshire Blvd</b></div>
+   <div class="fld in rel" data-t="1.1" data-fx="up"><span>City</span><b class="wv">Beverley Hils</b></div>
+   <div class="fld in rel" data-t="1.5" data-fx="up"><span>State</span><b class="wv">Califonia</b></div>
+   <div class="fld in rel" data-t="1.9" data-fx="up"><span>Postal code</span><b>90210</b></div>
+   <div class="fld in rel" data-t="2.3" data-fx="up"><span>Country</span><b class="wv">USA?</b></div>
+  </div>
+  <div class="in" data-t="2.8" data-fx="pop" style="left:1120px;top:200px;width:580px;height:460px">
+   <div class="note">
+    <div class="l" data-t="3.2">Fix addresses:</div>
+    <div class="l" data-t="3.7">90210 = Beverly Hills? &#10003;</div>
+    <div class="l" data-t="4.2"><span class="x">Beverley</span> Beverly?</div>
+    <div class="l" data-t="4.7">Is 10001 NY or NJ??</div>
+    <div class="l" data-t="5.2"><span class="rq">ask Priya again!!</span></div>
+   </div>
+  </div>
+  <div class="in pill" data-t="5.6" data-fx="pop" style="left:1230px;top:90px;background:#4a1820;border-color:#8a2d3a">Ops: &ldquo;Who typed Califonia?&rdquo; <span class="badge" style="background:#ff6b78">3</span></div>
+  <h1 class="in" data-t="6.2" data-fx="blur" style="left:0;right:0;top:790px;text-align:center;font-size:92px">Addresses, <span class="co">typed by hand.</span></h1>
+ </section>
+
+ <!-- 2. Pain -->
+ <section class="sc" id="s2" data-a="10" data-b="18">
+  <div class="in" data-t="0.3" data-fx="pop" style="left:250px;top:250px"><div class="glass pain"><span class="tag">TYPO</span><div class="vis"><div><div class="mini">Beverly Hills</div><div class="mini" style="margin-top:14px;background:#fde3e3;color:#8a1c2a">Beverley Hils</div></div></div><h3>Typos</h3></div></div>
+  <div class="in" data-t="1.3" data-fx="pop" style="left:740px;top:250px"><div class="glass pain"><span class="tag">MISMATCH</span><div class="vis"><div><div class="mini">90210 &middot; California</div><div class="mini" style="margin-top:14px;background:#fde3e3;color:#8a1c2a">90210 &middot; Texas</div></div></div><h3>Wrong state</h3></div></div>
+  <div class="in" data-t="2.3" data-fx="pop" style="left:1230px;top:250px"><div class="glass pain"><span class="tag">SLOW</span><div class="vis"><svg width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="none" stroke="#eef4f4" stroke-width="8"/><line id="clk2" x1="75" y1="75" x2="75" y2="30" stroke="#f2836b" stroke-width="8" stroke-linecap="round"/><line x1="75" y1="75" x2="105" y2="75" stroke="#eef4f4" stroke-width="8" stroke-linecap="round"/></svg></div><h3>Time wasted</h3></div></div>
+  <h2 class="in" data-t="4.4" data-fx="blur" style="left:0;right:0;top:760px;text-align:center;font-size:64px;color:#cfe0e2">&hellip;on every single record.</h2>
+ </section>
+
+ <!-- 3. Reveal -->
+ <section class="sc" id="s3" data-a="18" data-b="26">
+  <div class="in" data-t="0.3" data-fx="pop" style="left:880px;top:200px;width:160px;height:160px;border-radius:40px;background:linear-gradient(145deg,#3aa6b0,#1f6b77);display:grid;place-items:center;box-shadow:0 30px 70px rgba(0,0,0,.4)">
+   <svg width="92" height="92" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13"/><path d="M14 5l3 3-3 3"/><path d="M20 16H7"/><path d="M10 13l-3 3 3 3"/></svg>
+  </div>
+  <h1 class="in" data-t="0.9" data-fx="blur" style="left:0;right:0;top:420px;text-align:center;font-size:150px">Request <span class="co">and Reply</span></h1>
+  <div class="in lead" data-t="1.9" data-fx="up" style="left:0;right:0;top:620px;text-align:center;font-size:46px;color:#d5e4e6">Ask another system. Wait for the answer.</div>
+  <div class="in" data-t="2.8" data-fx="up" style="left:0;right:0;top:730px;text-align:center"><span class="pill"><span class="dot" style="background:#f2836b"></span>Pattern 1 &middot; Salesforce integration patterns</span></div>
+ </section>
+
+ <!-- 4. The path -->
+ <section class="sc" id="s4" data-a="26" data-b="40">
+  <div class="in eye" data-t="0.2" style="left:130px;top:120px">HOW IT WORKS</div>
+  <h1 class="in" data-t="0.3" data-fx="blur" style="left:130px;top:165px;font-size:80px">The path of <span class="co">one question</span></h1>
+  <div class="in" data-t="0.4" data-fx="fade" style="left:260px;top:503px;width:1400px;height:4px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 14px,transparent 14px 28px)"></div>
+  <div class="in glass node" id="n1" data-t="0.7" data-fx="up" style="left:130px;top:380px"><div class="ic"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#9ee6c4" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M8 21h8"/></svg></div><b>User + LWC</b><small id="w4">Clicks Look up</small></div>
+  <div class="in glass node" id="n2" data-t="1.0" data-fx="up" style="left:480px;top:380px"><div class="ic"><span class="mono" style="font-size:36px;color:#7fd3dc;font-weight:600">{ }</span></div><b>Apex service</b><small>Builds the request</small></div>
+  <div class="in glass node" id="n3" data-t="1.3" data-fx="up" style="left:830px;top:380px"><div class="ic"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#7fd3dc" stroke-width="2"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></div><b>Named Credential</b><small>WHERE: the URL</small></div>
+  <div class="in glass node" id="n4" data-t="1.6" data-fx="up" style="left:1180px;top:380px"><div class="ic"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#7fd3dc" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div><b>External Credential</b><small>HOW + WHO</small></div>
+  <div class="in glass node" id="n5" data-t="1.9" data-fx="up" style="left:1530px;top:380px"><div class="ic"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#7fd3dc" stroke-width="2"><rect x="3" y="4" width="18" height="5" rx="1"/><rect x="3" y="10" width="18" height="5" rx="1"/><rect x="3" y="16" width="18" height="5" rx="1"/></svg></div><b>Address API</b><small>Outside Salesforce</small></div>
+  <div id="pk">GET</div>
+  <div class="in" data-t="2.6" data-fx="fade" style="left:0;right:0;top:720px;text-align:center"><span class="pill" id="cap4">&nbsp;</span></div>
+ </section>
+
+ <!-- 5. Call by name -->
+ <section class="sc" id="s5" data-a="40" data-b="56">
+  <div class="in eye" data-t="0.2" style="left:130px;top:220px">STEP 1</div>
+  <h1 class="in" data-t="0.3" data-fx="blur" style="left:130px;top:265px;font-size:108px">Call by <span class="co">name.</span></h1>
+  <div class="in lead" data-t="0.9" data-fx="up" style="left:130px;top:410px;width:700px">Apex never holds the URL. It calls <span class="mono" style="color:#f6c38b">callout:ZipLookup</span>, and the Named Credential holds the real address.</div>
+  <div class="in" data-t="8.2" data-fx="left" style="left:130px;top:660px"><span class="pill"><span class="dot"></span>No Remote Site Setting needed</span></div>
+  <div class="in" data-t="9.4" data-fx="left" style="left:130px;top:760px"><span class="pill"><span class="dot" style="background:#7fd3dc"></span>Change the URL without a deploy</span></div>
+  <div class="in term" data-t="0.6" data-fx="right" style="left:960px;top:150px;width:830px;height:680px">
+   <div class="tbar"><i></i><i></i><i></i><span style="margin-left:14px">ZipLookupService.cls</span></div>
+   <div class="tbody"><div class="code" id="ty5"></div>
+    <div id="r5" style="opacity:0;margin-top:30px;border-top:1px solid rgba(255,255,255,.12);padding-top:26px">
+     <div class="code"><span class="s">callout:ZipLookup</span>/us/90210
+  <span class="m">&darr; Named Credential "ZipLookup"</span>
+<span class="k">https://api.zippopotam.us</span>/us/90210</div></div>
+   </div>
+  </div>
+ </section>
+
+ <!-- 6. Where, how, who -->
+ <section class="sc" id="s6" data-a="56" data-b="72">
+  <div class="in eye" data-t="0.2" style="left:0;right:0;top:120px;text-align:center">STEP 2</div>
+  <h1 class="in" data-t="0.3" data-fx="blur" style="left:0;right:0;top:165px;text-align:center;font-size:96px">Where, how, <span class="co">who.</span></h1>
+  <div class="in glass cred" data-t="1.0" data-fx="up" style="left:170px;top:360px"><div class="eye" style="color:#7fd3dc">WHERE</div><b>Named Credential</b><span class="mono">ZipLookup</span><small>The URL: api.zippopotam.us</small></div>
+  <div class="in glass cred" data-t="3.4" data-fx="up" style="left:730px;top:360px"><div class="eye" style="color:#7fd3dc">HOW</div><b>External Credential</b><span class="mono">ZipLookup_EC</span><small>Authentication, principal &ldquo;Default&rdquo;</small></div>
+  <div class="in glass cred" id="ps6" data-t="9" data-fx="up" style="left:1290px;top:360px"><div class="eye" style="color:#f2836b">WHO</div><b>Permission Set</b><span class="mono">Integration_Patterns_Access</span><small>Grants the principal to users</small></div>
+  <svg class="in" data-t="0" data-fx="fade" style="left:0;top:0" width="1920" height="1080"><path id="a6a" d="M640 500 H 720" fill="none" stroke="#7fd3dc" stroke-width="5" stroke-dasharray="80" stroke-dashoffset="80"/><path id="a6b" d="M1200 500 H 1280" fill="none" stroke="#f2836b" stroke-width="5" stroke-dasharray="80" stroke-dashoffset="80"/></svg>
+  <div class="in" data-t="11" data-fx="up" style="left:0;right:0;top:760px;text-align:center"><span class="pill" style="background:#4a1820;border-color:#8a2d3a"><span class="dot" style="background:#ff6b78"></span>No Permission Set? The callout fails.</span></div>
+ </section>
+
+ <!-- 7. The answer -->
+ <section class="sc" id="s7" data-a="72" data-b="84">
+  <div class="in eye" data-t="0.2" style="left:130px;top:220px">STEP 3</div>
+  <h1 class="in" data-t="0.3" data-fx="blur" style="left:130px;top:265px;font-size:100px">Wait for<br><span class="co">the answer.</span></h1>
+  <div class="in term" data-t="1.6" data-fx="right" style="left:880px;top:150px;width:900px;height:340px">
+   <div class="tbody"><span class="chip c-ok">HTTP 200 OK &middot; 259 ms</span><div class="code" style="margin-top:20px">{ <span class="k">"post code"</span>: <span class="s">"90210"</span>, <span class="k">"country"</span>: <span class="s">"United States"</span>,
+  <span class="k">"places"</span>: [{ <span class="k">"place name"</span>: <span class="s">"Beverly Hills"</span>,
+    <span class="k">"state"</span>: <span class="s">"California"</span>,
+    <span class="k">"state abbreviation"</span>: <span class="s">"CA"</span> }] }</div></div>
+  </div>
+  <div class="in lwc" data-t="4.4" data-fx="up" style="left:880px;top:540px;width:900px">
+   <div class="lwh"><span class="pin"></span>Address Lookup (Request and Reply)</div>
+   <div class="lwr"><div><small>Country</small><div class="inp">US</div></div><div><small>Postal code</small><div class="inp">90210</div></div><div class="lb">Look up</div></div>
+   <div class="lres"><span>Beverly Hills, California (CA)</span><span class="lb2">Use as billing address</span></div>
+  </div>
+  <div class="in" data-t="8.4" data-fx="left" style="left:130px;top:560px"><span class="pill"><span class="dot"></span>The user waited: synchronous</span></div>
+ </section>
+
+ <!-- 8. Timeout -->
+ <section class="sc" id="s8" data-a="84" data-b="100">
+  <div class="in eye" data-t="0.1" style="left:0;right:0;top:120px;text-align:center;color:#ff6b78">WHAT IF&hellip;</div>
+  <h1 class="in" data-t="0.2" data-fx="blur" style="left:0;right:0;top:165px;text-align:center;font-size:96px">The service is <span class="rd">slow?</span></h1>
+  <div class="in glass" data-t="0.8" data-fx="left" style="left:150px;top:400px;width:560px;padding:28px 32px;box-sizing:border-box">
+   <div class="mono" style="font-size:25px">GET callout:ZipLookup<br>/us/90210</div>
+   <div class="mono" style="font-size:23px;margin-top:12px;color:#7fd3dc">req.setTimeout(10000);</div>
+  </div>
+  <div class="in" data-t="1.2" data-fx="pop" style="left:810px;top:350px;width:300px;height:300px">
+   <svg width="300" height="300" viewBox="0 0 300 300"><circle cx="150" cy="150" r="120" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.2)" stroke-width="6"/><circle id="ring8" cx="150" cy="150" r="120" fill="none" stroke="#ff6b78" stroke-width="10" stroke-linecap="round" stroke-dasharray="754" stroke-dashoffset="754" transform="rotate(-90 150 150)"/></svg>
+   <div id="sec8" class="mono" style="position:absolute;inset:0;display:grid;place-items:center;font-size:60px;font-weight:600">0.0s</div>
+  </div>
+  <div class="in glass" id="u8" data-t="1.4" data-fx="right" style="left:1210px;top:400px;width:560px;padding:28px 32px;box-sizing:border-box;text-align:center">
+   <b style="font-size:30px">The user</b><div id="w8" style="font-size:26px;color:#9fc0c4;margin-top:10px">Waiting&hellip;</div>
+  </div>
+  <div class="in" data-t="6.2" data-fx="pop" style="left:0;right:0;top:700px;text-align:center"><span class="chip c-bad" style="font-size:36px;padding:14px 28px">CalloutException: Read timed out</span></div>
+  <div class="in" data-t="10" data-fx="up" style="left:280px;top:820px"><span class="pill"><span class="dot"></span>Set a timeout: 120 s at most</span></div>
+  <div class="in" data-t="11" data-fx="up" style="left:880px;top:820px"><span class="pill"><span class="dot" style="background:#f5b84a"></span>Show a clear message, try again later</span></div>
+ </section>
+
+ <!-- 9. No badge -->
+ <section class="sc" id="s9" data-a="100" data-b="114">
+  <div class="in eye" data-t="0.1" style="left:0;right:0;top:120px;text-align:center;color:#f5b84a">WHAT IF&hellip;</div>
+  <h1 class="in" data-t="0.2" data-fx="blur" style="left:0;right:0;top:165px;text-align:center;font-size:96px">The user has no <span class="am">badge?</span></h1>
+  <div class="in glass" data-t="0.8" data-fx="left" style="left:150px;top:390px;width:520px;padding:30px;box-sizing:border-box">
+   <b style="font-size:30px">A sales user</b>
+   <div style="font-size:24px;color:#9fc0c4;margin-top:10px">Permission sets:</div>
+   <div class="mono" style="font-size:22px;margin-top:6px"><span class="x" style="color:#ff9aa4">Integration_Patterns_Access</span></div>
+  </div>
+  <svg class="in" data-t="1.2" data-fx="pop" style="left:770px;top:360px" width="200" height="230" viewBox="0 0 24 27"><path id="sh9" d="M12 1l10 3.6v8c0 7-4.6 11.3-10 12.9C6.6 23.9 2 19.6 2 12.6v-8z" fill="#173f4a" stroke="#7fd3dc" stroke-width="1"/><path id="sx9" d="M8 9.5l8 8M16 9.5l-8 8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity="0"/></svg>
+  <div class="in term" data-t="3.4" data-fx="right" style="left:1060px;top:380px;width:720px;height:260px">
+   <div class="tbody"><span class="chip c-amb">CalloutException</span>
+    <div style="font-size:26px;line-height:1.4;margin-top:16px">We couldn't access the credential(s). You might not have the required permissions, or the external credential &ldquo;ZipLookup_EC&rdquo; might not exist.</div></div>
+  </div>
+  <div class="in" data-t="9" data-fx="up" style="left:0;right:0;top:760px;text-align:center"><span class="pill"><span class="dot"></span>Fix: assign the Permission Set that grants the principal</span></div>
+ </section>
+
+ <!-- 10. Every outcome -->
+ <section class="sc" id="s10" data-a="114" data-b="124">
+  <h1 class="in" data-t="0.2" data-fx="blur" style="left:0;right:0;top:130px;text-align:center;font-size:86px">Handle <span class="co">every outcome.</span></h1>
+  <div class="in glass st" data-t="0.7" data-fx="pop" style="left:210px;top:320px;border-color:#2f7a5f"><b class="gr">200</b><span>Found:<br>show it</span></div>
+  <div class="in glass st" data-t="1.0" data-fx="pop" style="left:735px;top:320px;border-color:#2b6f78"><b style="color:#7fd3dc">404</b><span>Not found:<br>a normal answer</span></div>
+  <div class="in glass st" data-t="1.3" data-fx="pop" style="left:1260px;top:320px;border-color:#8a2d3a"><b class="rd">5xx</b><span>Server error:<br>friendly message</span></div>
+  <div class="in glass st" data-t="1.6" data-fx="pop" style="left:210px;top:500px;border-color:#8a2d3a"><svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#ff6b78" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span>Timeout:<br>CalloutException</span></div>
+  <div class="in glass st" data-t="1.9" data-fx="pop" style="left:735px;top:500px;border-color:#8a6420"><svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#f5b84a" stroke-width="2.2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>No access:<br>Permission Set</span></div>
+  <div class="in glass st" data-t="2.2" data-fx="pop" style="left:1260px;top:500px;border-color:#2b6f78"><b style="color:#7fd3dc">100</b><span>Callouts per<br>transaction</span></div>
+  <div class="in glass" data-t="5.2" data-fx="up" style="left:360px;top:720px;width:1200px;padding:28px 40px;box-sizing:border-box;font-size:32px;text-align:center"><b class="co">Rule</b> &nbsp;No callout after uncommitted DML in the same transaction.</div>
+ </section>
+
+ <!-- 11. Proof -->
+ <section class="sc" id="s11" data-a="124" data-b="138">
+  <div class="in eye" data-t="0.1" style="left:110px;top:140px;color:#4fd1a1">LIVE IN THE INTDEV ORG</div>
+  <h1 class="in" data-t="0.2" data-fx="blur" style="left:110px;top:185px;font-size:76px">For real,<br>in <span class="co">Salesforce.</span></h1>
+  <div class="in" data-t="0" data-fx="fade" style="left:110px;top:390px;width:600px">
+   <div class="lg in rel" data-t="1.4" data-fx="left"><span class="chip c-ok">200</span><span>90210 &rarr; Beverly Hills, CA &middot; 259 ms</span></div>
+   <div class="lg in rel" data-t="2.2" data-fx="left"><span class="chip" style="background:#12363c;color:#7fd3dc;border:1px solid #2b6f78">404</span><span>00000 &rarr; not found &middot; 39 ms</span></div>
+   <div class="lg in rel" data-t="3.0" data-fx="left"><span class="chip c-bad">T/O</span><span>1 ms timeout &rarr; Read timed out</span></div>
+   <div class="lg in rel" data-t="3.8" data-fx="left"><span class="chip" style="background:#12363c;color:#7fd3dc;border:1px solid #2b6f78">3</span><span>callouts used of 100</span></div>
+  </div>
+  <div class="in oms" data-t="0.5" data-fx="right" style="left:740px;top:150px;width:1080px">
+   <div class="tbar"><i></i><i></i><i></i><span style="margin-left:14px">intdev &middot; Account &middot; Pattern 1 Demo Co</span></div>
+   <div style="position:relative;width:1080px;height:551px;overflow:hidden">
+    <img class="shot11" id="im0" src="01-empty.jpg" alt=""><img class="shot11" id="im1" src="02-typed.jpg" alt=""><img class="shot11" id="im2" src="03-result.jpg" alt=""><img class="shot11" id="im3" src="04-toast.jpg" alt="">
+    <div id="blur11" style="left:395px;top:200px;width:275px;height:56px">Account Owner</div>
+    <div id="hl11"></div>
+   </div>
+  </div>
+  <div class="in" data-t="1.6" data-fx="up" style="left:740px;top:800px"><span class="pill" id="cap11">&nbsp;</span></div>
+ </section>
+
+ <!-- 12. End card -->
+ <section class="sc" id="s12" data-a="138" data-b="150.1">
+  <div class="in" data-t="0.2" data-fx="pop" style="left:900px;top:130px;width:120px;height:120px;border-radius:32px;background:linear-gradient(145deg,#3aa6b0,#1f6b77);display:grid;place-items:center">
+   <svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13"/><path d="M14 5l3 3-3 3"/><path d="M20 16H7"/><path d="M10 13l-3 3 3 3"/></svg>
+  </div>
+  <div class="in" data-t="0.5" data-fx="up" style="left:0;right:0;top:275px;text-align:center;font-size:40px;font-weight:700">Request <span class="co">and Reply</span></div>
+  <h1 class="in" data-t="0.9" data-fx="blur" style="left:0;right:0;top:360px;text-align:center;font-size:120px">You ask. You wait.<br><span class="co">You get an answer.</span></h1>
+  <div class="in" data-t="2.2" data-fx="up" style="left:0;right:0;top:650px;text-align:center;display:flex;gap:18px;justify-content:center">
+   <span class="pill" style="font-size:26px">Named Credential</span><span class="pill" style="font-size:26px">External Credential</span><span class="pill" style="font-size:26px">Permission Set</span><span class="pill" style="font-size:26px">Handle every outcome</span>
+  </div>
+  <div class="in" data-t="3.4" data-fx="pop" style="left:0;right:0;top:780px;text-align:center"><span class="pill" style="background:#e8705a;border-color:#e8705a;color:#fff;font-size:34px">Next: Remote Call-In</span></div>
+ </section>
+
+ <div id="vig"></div>
+ <div id="sub"></div>
+ <div id="black"></div>
+</div>
+
+<script>
+{
+const DUR = 150;
+const NARR = [
+ [0.5,"Sales reps type customer addresses into Salesforce by hand."],
+ [5,"Cities get misspelled, states get mixed up, and nobody trusts the data."],
+ [10.5,"That means typos, wrong states, and time wasted fixing records."],
+ [18.5,"The fix is Request and Reply. Salesforce asks another system a question, and waits for the answer."],
+ [26.5,"Here's the path of one question."],
+ [29,"The user clicks Look up, and Apex builds an HTTP request."],
+ [33,"The Named Credential fills in the URL. The External Credential handles the login."],
+ [37.5,"Back comes the answer: 200, with JSON."],
+ [40.5,"Step one: call by name. Apex never holds the URL, only callout:ZipLookup."],
+ [47,"The Named Credential holds the real address. No Remote Site Setting, no hard-coded URL."],
+ [52.5,"Change the endpoint without a deploy."],
+ [56.5,"Step two: where, how, and who."],
+ [59.5,"The Named Credential is where to call. The External Credential is how to log in."],
+ [65,"And the Permission Set decides who may use it. Miss that, and the callout fails."],
+ [72.5,"Step three: wait for the answer."],
+ [75.5,"Salesforce got 200 OK in 259 milliseconds: Beverly Hills, California."],
+ [80.5,"The user waited the whole time. That's what makes it synchronous."],
+ [84.5,"What if the service is slow?"],
+ [87.5,"The user can't wait forever. After the timeout, Apex gets a CalloutException: Read timed out."],
+ [94,"Set a timeout you can live with, 120 seconds at most, and show a clear message."],
+ [100.5,"What if the user has no badge?"],
+ [103,"Without the Permission Set, Salesforce can't use the credential, and the call never leaves."],
+ [109,"The fix: assign the Permission Set that grants the External Credential principal."],
+ [114.5,"Handle every outcome: found, not found, server errors, and timeouts."],
+ [119.5,"Limits: 100 callouts per transaction, and no callout after uncommitted DML."],
+ [124.5,"Here it is for real, in our Salesforce org."],
+ [127.5,"The rep types 90210, clicks Look up, and waits."],
+ [131.5,"Beverly Hills, California comes back. One click saves it as the billing address."],
+ [138.5,"You ask. You wait. You get an answer. That's Request and Reply."],
+ [145,"Next up: Remote Call-In."]
+];
+window.NARR = NARR;
+const SUBS = NARR.map((n,i) => [n[0], i+1 < NARR.length ? NARR[i+1][0] - 0.25 : 148.6, n[1]]);
+const cl = (v,a=0,b=1) => Math.max(a, Math.min(b, v));
+const eo = p => 1 - Math.pow(1 - cl(p), 3);
+const eio = p => { p = cl(p); return p < .5 ? 4*p*p*p : 1 - Math.pow(-2*p+2, 3)/2; };
+const $ = id => document.getElementById(id);
+const scenes = [...document.querySelectorAll(".sc")].map(s => ({ el: s, a: +s.dataset.a, b: +s.dataset.b, ins: [...s.querySelectorAll(".in")], ls: [...s.querySelectorAll(".l")] }));
+const path = (t, keys) => { if (t <= keys[0][0]) return keys[0][1]; for (let i = 1; i < keys.length; i++) if (t < keys[i][0]) return keys[i-1][1] + (keys[i][1]-keys[i-1][1]) * eio((t-keys[i-1][0])/(keys[i][0]-keys[i-1][0])); return keys[keys.length-1][1]; };
+
+function anim(el, l) {
+ const t0 = +(el.dataset.t || 0), o = el.dataset.o, fx = el.dataset.fx || "up";
+ const p = eo((l - t0) / 0.75);
+ const q = o ? eo((l - +o) / 0.45) : 0;
+ el.style.opacity = (p * (1 - q)).toFixed(3);
+ const r = 1 - p;
+ let tr = "";
+ if (fx === "up") tr = `translateY(${r*44}px)`;
+ else if (fx === "left") tr = `translateX(${-r*70}px)`;
+ else if (fx === "right") tr = `translateX(${r*70}px)`;
+ else if (fx === "pop") tr = `scale(${0.86 + 0.14*p})`;
+ else if (fx === "blur") { tr = `translateY(${r*24}px)`; el.style.filter = r > 0.001 ? `blur(${r*14}px)` : "none"; }
+ if (q) tr += ` translateY(${-q*30}px)`;
+ el.style.transform = tr;
+}
+
+const TYPE5 = "HttpRequest req = new HttpRequest();\nreq.setEndpoint('callout:ZipLookup/us/90210');\nreq.setMethod('GET');\nreq.setTimeout(10000);\nHttpResponse res = new Http().send(req);";
+const SHOTS = [[0,"01-empty.jpg",[1.6,45,96.4,37.6],"The Address Lookup component on the Account"],[3,"02-typed.jpg",[27.6,70.6,55.4,8.6],"Postal code 90210, then Look up"],[7,"03-result.jpg",[4.8,80.4,90.2,10.6],"The reply: Beverly Hills, California (CA)"],[10.5,"04-toast.jpg",[48.6,1,49.4,10.6],"Saved as the billing address"]];
+const HOOK = {
+ s1(l) { scenes[0].ls.forEach(e => { const p = eo((l - +e.dataset.t)/0.5); e.style.opacity = p; e.style.left = (1-p)*-20 + "px"; }); },
+ s2(l) { $("clk2").setAttribute("transform", `rotate(${l*120} 75 75)`); },
+ s4(l) {
+  const x = path(l, [[3,260],[4.5,610],[5.5,610],[6.5,960],[7.5,960],[8.5,1310],[9.5,1310],[10.5,1660],[11.5,1660],[13.3,260]]);
+  const pk = $("pk"); pk.style.left = x + "px";
+  pk.style.opacity = l >= 2.6 && l < 13.6 ? eo((l-2.6)/0.4) : 0;
+  const back = l >= 11.5;
+  pk.textContent = back ? "200" : "GET";
+  pk.style.background = back ? "#4fd1a1" : "#f2836b";
+  pk.style.boxShadow = back ? "0 0 0 10px rgba(79,209,161,.22),0 0 60px #4fd1a1" : "0 0 0 10px rgba(242,131,107,.22),0 0 60px #f2836b";
+  [260,610,960,1310,1660].forEach((cx,i) => { const on = l >= 2.6 && Math.abs(x - cx) < 60; const n = $("n"+(i+1)); n.style.borderColor = on ? (back ? "#4fd1a1" : "#f2836b") : ""; n.style.boxShadow = on ? `0 0 0 3px ${back ? "#4fd1a1" : "#f2836b"},0 40px 90px rgba(0,0,0,.35)` : ""; });
+  const w = l < 3 ? "Clicks Look up" : l < 13.3 ? "Waiting" + ".".repeat(1 + Math.floor(l*2) % 3) : "Beverly Hills, CA";
+  if ($("w4").textContent !== w) $("w4").textContent = w;
+  const cap = l < 4.5 ? "1 &middot; The user clicks Look up" : l < 6.5 ? "2 &middot; Apex builds an HTTP request" : l < 8.5 ? "3 &middot; The Named Credential fills in the URL" : l < 10.5 ? "4 &middot; The External Credential handles auth" : l < 11.5 ? "5 &middot; The API looks up 90210" : '<span class="dot"></span>Reply: 200 + JSON, back to the screen';
+  if ($("cap4").innerHTML !== cap) $("cap4").innerHTML = cap;
+ },
+ s5(l) {
+  const n = Math.max(0, Math.floor((l - 1.6) * 40));
+  const txt = TYPE5.slice(0, n);
+  if ($("ty5").textContent !== txt) $("ty5").textContent = txt;
+  const p = eo((l - 6.8)/0.6); $("r5").style.opacity = p; $("r5").style.transform = `translateY(${(1-p)*20}px)`;
+ },
+ s6(l) {
+  $("a6a").setAttribute("stroke-dashoffset", 80 * (1 - eo((l-2.6)/0.6)));
+  $("a6b").setAttribute("stroke-dashoffset", 80 * (1 - eo((l-8.4)/0.6)));
+  const f = cl(1 - Math.abs(l - 11.4) / 1.2);
+  $("ps6").style.boxShadow = f > 0 ? `0 0 0 ${3*f}px #ff6b78,0 40px 90px rgba(0,0,0,.35)` : "";
+ },
+ s8(l) {
+  const p = cl((l - 1.6) / 4.6);
+  $("ring8").setAttribute("stroke-dashoffset", 754 * (1 - p));
+  const s = (p * 10).toFixed(1) + "s";
+  if ($("sec8").textContent !== s) $("sec8").textContent = s;
+  $("sec8").style.color = l >= 6.2 ? "#ff6b78" : "#eef4f4";
+  const w = l < 1.6 ? "Clicked Look up" : l < 6.2 ? "Waiting" + ".".repeat(1 + Math.floor(l*2) % 3) : "Service timed out";
+  if ($("w8").textContent !== w) $("w8").textContent = w;
+  $("w8").style.color = l >= 6.2 ? "#ff9aa4" : "#9fc0c4";
+ },
+ s9(l) {
+  const hit = l >= 2.4;
+  $("sh9").setAttribute("fill", hit ? "#6b4a12" : "#173f4a"); $("sh9").setAttribute("stroke", hit ? "#f5b84a" : "#7fd3dc");
+  $("sx9").setAttribute("opacity", hit ? 1 : 0);
+ },
+ s11(l) {
+  const sh = SHOTS.reduce((a,x) => l >= x[0] ? x : a, SHOTS[0]);
+  SHOTS.forEach((x,i) => { $("im"+i).style.opacity = x === sh ? 1 : 0; });
+  const hl = $("hl11").style; const [x,y,w,h] = sh[2];
+  hl.left = x*10.8 + "px"; hl.top = y*5.51 + "px"; hl.width = w*10.8 + "px"; hl.height = h*5.51 + "px";
+  hl.opacity = eo((l - 1)/0.5);
+  const cap = '<span class="dot"></span>' + sh[3];
+  if ($("cap11").innerHTML !== cap) $("cap11").innerHTML = cap;
+ }
+};
+
+window.render = function (t) {
+ $("b1").style.transform = `translate(${-250 + Math.sin(t*0.07)*120}px, ${-300 + Math.cos(t*0.05)*80}px)`;
+ $("b2").style.transform = `translate(${1350 + Math.cos(t*0.06)*120}px, ${560 + Math.sin(t*0.08)*70}px)`;
+ $("b3").style.transform = `translate(${700 + Math.sin(t*0.04)*200}px, ${300 + Math.cos(t*0.06)*120}px)`;
+ for (const s of scenes) {
+  const l = t - s.a, len = s.b - s.a;
+  const fin = s.a === 0 ? cl(t / 0.8) : cl(l / 0.6), fout = cl((s.b - t) / 0.6);
+  const v = Math.min(fin, fout);
+  s.el.style.opacity = v.toFixed(3);
+  s.el.style.display = v > 0 ? "block" : "none";
+  if (v <= 0) continue;
+  s.el.style.transform = `scale(${1.035 - 0.035 * eo(l / len)})`;
+  for (const e of s.ins) anim(e, l);
+  if (HOOK[s.el.id]) HOOK[s.el.id](l);
+ }
+ const vis = id => { const s = scenes.find(x => x.el.id === id); return Math.min(cl((t-s.a)/0.8), cl((s.b-t)/0.8)); };
+ $("tR").style.opacity = vis("s8"); $("tA").style.opacity = vis("s9");
+ const sub = SUBS.find(s => t >= s[0] && t < s[1]);
+ const sb = $("sub");
+ if (window.SHOW_SUBS !== false && sub) { if (sb.textContent !== sub[2]) sb.textContent = sub[2]; sb.style.opacity = Math.min(cl((t-sub[0])/0.25), cl((sub[1]-t)/0.25)); }
+ else sb.style.opacity = 0;
+ $("black").style.opacity = cl((t - 148.6) / 1.2);
+};
+window.DUR = DUR;
+render(0);
+}
+</script>
+</body>
+</html>

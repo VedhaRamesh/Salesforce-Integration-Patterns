@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<AnalyticsVisualization xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <analyticsWorkspace>Marketing_Performance_Intelligence</analyticsWorkspace>
+    <dataSource>Marketing_Intelligence_Custom_Semantic_Model_00DkO000001RvPp</dataSource>
+    <description>Marketing Engagement Intelligence - Activities By Activity Type visualization</description>
+    <fields>
+        <displayCategory>Continuous</displayCategory>
+        <fieldKey>F1</fieldKey>
+        <fieldName>Total_Activities_clc</fieldName>
+        <function>UserAgg</function>
+        <role>Measure</role>
+        <type>Field</type>
+    </fields>
+    <fields>
+        <displayCategory>Discrete</displayCategory>
+        <fieldKey>F2</fieldKey>
+        <fieldName>Activity_Type_clc</fieldName>
+        <role>Dimension</role>
+        <type>Field</type>
+    </fields>
+    <fields>
+        <displayCategory>Discrete</displayCategory>
+        <fieldKey>F3</fieldKey>
+        <fieldName>Activity_Type_clc</fieldName>
+        <role>Dimension</role>
+        <type>Field</type>
+    </fields>
+    <fields>
+        <displayCategory>Discrete</displayCategory>
+        <fieldKey>F4</fieldKey>
+        <fieldName>Activity_Type_clc</fieldName>
+        <role>Dimension</role>
+        <type>Field</type>
+    </fields>
+    <masterLabel>Activities by Type</masterLabel>
+    <templateAssetSourceName>Viz_AAT</templateAssetSourceName>
+    <templateSource>sfdc_internal__umi</templateSource>
+    <version>66.08</version>
+    <views>
+        <fullName>Viz_AAT_default</fullName>
+        <isOriginal>true</isOriginal>
+        <masterLabel>default</masterLabel>
+        <version>66.08</version>
+        <viewSpecification>{&quot;filters&quot;:[{&quot;isContext&quot;:false,&quot;fieldKeys&quot;:[&quot;F4&quot;],&quot;filter&quot;:{&quot;operator&quot;:&quot;NotIn&quot;,&quot;fields&quot;:[{&quot;model&quot;:&quot;Activity_Type_clc&quot;}],&quot;values&quot;:[],&quot;includeNulls&quot;:false}}],&quot;sortOrders&quot;:{&quot;fields&quot;:{},&quot;rows&quot;:[],&quot;columns&quot;:[]}}</viewSpecification>
+    </views>
+    <visualSpecification>eyJsYXlvdXQiOiJWaXpxbCIsImxlZ2VuZHMiOnsiRjIiOnsiaXNWaXNpYmxlIjp0cnVlLCJ0aXRsZSI6eyJpc1Zpc2libGUiOnRydWUsInRpdGxlVGV4dCI6IkFjdGl2aXR5IFR5cGUifSwicG9zaXRpb24iOiJSaWdodCJ9fSwicm93cyI6W10sImNvbHVtbnMiOltdLCJtYXJrcyI6eyJwYW5lcyI6eyJ0eXBlIjoiRG9udXQiLCJpc0F1dG9tYXRpYyI6ZmFsc2UsInN0YWNrIjp7ImlzQXV0b21hdGljIjp0cnVlLCJpc1N0YWNrZWQiOmZhbHNlfSwiZW5jb2RpbmdzIjpbeyJmaWVsZEtleSI6IkYxIiwidHlwZSI6IkFuZ2xlIn0seyJmaWVsZEtleSI6IkYzIiwidHlwZSI6IkxhYmVsIn0seyJmaWVsZEtleSI6IkYyIiwidHlwZSI6IkNvbG9yIn1dfSwiZmllbGRzIjp7fSwiaGVhZGVycyI6eyJ0eXBlIjoiVGV4dCIsImVuY29kaW5ncyI6W10sImlzQXV0b21hdGljIjp0cnVlfX0sInJlZmVyZW5jZUxpbmVzIjp7fSwiZm9yZWNhc3RzIjp7fSwibWVhc3VyZVZhbHVlcyI6W10sInN0eWxlIjp7InRpdGxlIjp7ImlzVmlzaWJsZSI6dHJ1ZX0sImZpZWxkTGFiZWxzIjp7InJvd3MiOnsic2hvd0xhYmVscyI6dHJ1ZSwic2hvd0RpdmlkZXJMaW5lIjpmYWxzZX0sImNvbHVtbnMiOnsic2hvd0xhYmVscyI6dHJ1ZSwic2hvd0RpdmlkZXJMaW5lIjpmYWxzZX19LCJmb250cyI6eyJhY3Rpb25hYmxlSGVhZGVycyI6eyJzaXplIjoxMiwiY29sb3IiOiIjMDI1MEQ5In0sImhlYWRlcnMiOnsic2l6ZSI6MTIsImNvbG9yIjoiIzVDNUM1QyJ9LCJmaWVsZExhYmVscyI6eyJzaXplIjoxMiwiY29sb3IiOiIjMkUyRTJFIn0sIm1hcmtzIjp7InNpemUiOjEyLCJjb2xvciI6IiM1QzVDNUMifSwibWFya0xhYmVscyI6eyJzaXplIjoxMiwiY29sb3IiOiIjMDAwMDAwIn0sImxlZ2VuZExhYmVscyI6eyJzaXplIjoxMiwiY29sb3IiOiIjMkUyRTJFIn0sImF4aXNUaWNrTGFiZWxzIjp7InNpemUiOjEyLCJjb2xvciI6IiM1QzVDNUMifX0sInNoYWRpbmciOnsiYmFja2dyb3VuZENvbG9yIjoiI0ZGRkZGRiIsImJhbmRpbmciOnsicm93cyI6eyJjb2xvciI6IiNFNUU1RTUiLCJhcHBsaWNhdGlvbiI6eyJsZXZlbCI6MSwic2l6ZSI6MX19fX0sImxpbmVzIjp7ImZpZWxkTGFiZWxEaXZpZGVyTGluZSI6eyJjb2xvciI6IiNDOUM5QzkifSwic2VwYXJhdG9yTGluZSI6eyJjb2xvciI6IiNDOUM5QzkifSwiYXhpc0xpbmUiOnsiY29sb3IiOiIjQzlDOUM5In0sInplcm9MaW5lIjp7ImNvbG9yIjoiI0U1RTVFNSJ9fSwiZW5jb2RpbmdzIjp7ImZpZWxkcyI6eyJGMSI6eyJkZWZhdWx0cyI6eyJmb3JtYXQiOnsibnVtYmVyRm9ybWF0SW5mbyI6eyJ0eXBlIjoiTnVtYmVyIiwiZGVjaW1hbFBsYWNlcyI6MiwibmVnYXRpdmVWYWx1ZXNGb3JtYXQiOiJBdXRvIiwiZGlzcGxheVVuaXRzIjoiQXV0byIsInByZWZpeCI6IiIsInN1ZmZpeCI6IiIsImluY2x1ZGVUaG91c2FuZFNlcGFyYXRvciI6dHJ1ZX19fX19fSwiZml0IjoiRW50aXJlIiwibWFya3MiOnsicGFuZXMiOnsibGFiZWwiOnsiY2FuT3ZlcmxhcExhYmVscyI6ZmFsc2UsInNob3dNYXJrTGFiZWxzIjp0cnVlLCJtYXJrc1RvTGFiZWwiOnsidHlwZSI6IkFsbCJ9fSwiY29sb3IiOnsiY29sb3IiOiIifSwicmFuZ2UiOnsicmV2ZXJzZSI6dHJ1ZX0sInNpemUiOnsidHlwZSI6IlBlcmNlbnRhZ2UiLCJpc0F1dG9tYXRpYyI6dHJ1ZSwidmFsdWUiOjgwfSwiaXNBdXRvbWF0aWNTaXplIjp0cnVlfSwiaGVhZGVycyI6eyJjb2xvciI6eyJjb2xvciI6IiJ9LCJsYWJlbCI6eyJjYW5PdmVybGFwTGFiZWxzIjpmYWxzZSwic2hvd01hcmtMYWJlbHMiOmZhbHNlLCJtYXJrc1RvTGFiZWwiOnsidHlwZSI6IkFsbCJ9fSwiaXNBdXRvbWF0aWNTaXplIjp0cnVlfSwiZmllbGRzIjp7fX0sInNob3dEYXRhUGxhY2Vob2xkZXIiOmZhbHNlLCJoZWFkZXJzIjp7ImZpZWxkcyI6e30sInJvd3MiOnsibWVyZ2VSZXBlYXRlZENlbGxzIjp0cnVlLCJzaG93SW5kZXgiOmZhbHNlfSwiY29sdW1ucyI6eyJtZXJnZVJlcGVhdGVkQ2VsbHMiOnRydWUsInNob3dJbmRleCI6ZmFsc2V9fSwiYXhpcyI6eyJmaWVsZHMiOnt9fSwicmVmZXJlbmNlTGluZXMiOnt9fX0=</visualSpecification>
+    <workspaceAssetRelationships>
+        <asset xsi:nil="true"/>
+        <assetType>AnalyticsVisualization</assetType>
+        <assetUsageType>Created</assetUsageType>
+        <workspace>Marketing_Performance_Intelligence</workspace>
+    </workspaceAssetRelationships>
+</AnalyticsVisualization>

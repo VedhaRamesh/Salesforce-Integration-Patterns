@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MsTeamsAppSettings xmlns="http://soap.sforce.com/2006/04/metadata">
+    <enableMicrosoftTeamsAppV2>false</enableMicrosoftTeamsAppV2>
+</MsTeamsAppSettings>

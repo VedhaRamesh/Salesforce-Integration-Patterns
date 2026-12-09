@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DataSource xmlns="http://soap.sforce.com/2006/04/metadata">
+    <masterLabel>MessagingEventsEmailV2_4b78a5f2_00b8_4ec1_b222_9c45d8978eae</masterLabel>
+    <prefix>Mes</prefix>
+</DataSource>

@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Remote Call-In video</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE cinematic product film, calm and confident, a junior developer can follow it with the sound off
+   IDEA a launch film for an integration: problem, reveal, how it works, what can go wrong, proof
+   PICTURE 1920x1080 dark-teal stage, glass cards, real request/response cards, a mock OMS screen, the real intdev screenshot
+   COLOUR deep teal ground, coral accent, green for success, red for 401, amber for 400
+   TYPE Plus Jakarta Sans for everything, JetBrains Mono for HTTP, Caveat for the handwritten notepad */
+html,body{margin:0;background:#000}
+#stage{width:1920px;height:1080px;position:relative;overflow:hidden;background:#0a242d;font-family:"Plus Jakarta Sans",Inter,sans-serif;color:#eef4f4}
+.blob{position:absolute;border-radius:50%;filter:blur(110px)}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.45));pointer-events:none}
+.tint{position:absolute;inset:0;opacity:0}
+.sc{position:absolute;inset:0;opacity:0;transform-origin:50% 50%}
+.in{position:absolute;opacity:0}
+.rel{position:relative}
+.glass{background:rgba(255,255,255,.065);border:1px solid rgba(255,255,255,.13);border-radius:28px;box-shadow:0 40px 90px rgba(0,0,0,.35)}
+h1,h2{margin:0;font-weight:800;letter-spacing:-.03em;line-height:1.02}
+.co{color:#f2836b}.gr{color:#4fd1a1}.rd{color:#ff6b78}.am{color:#f5b84a}
+.eye{font-size:26px;font-weight:700;color:#f2836b;letter-spacing:.12em}
+.lead{font-size:36px;line-height:1.4;color:#b9cdd0;font-weight:500}
+.pill{display:inline-flex;align-items:center;gap:14px;padding:16px 30px;border-radius:999px;background:rgba(6,18,22,.72);border:1px solid rgba(255,255,255,.16);font-size:30px;font-weight:600;white-space:nowrap;box-shadow:0 18px 40px rgba(0,0,0,.3)}
+.dot{width:14px;height:14px;border-radius:50%;background:#4fd1a1;flex:none}
+.mono{font-family:"JetBrains Mono",monospace}
+.code{font-family:"JetBrains Mono",monospace;font-size:25px;line-height:1.55;white-space:pre;color:#dfe9ea}
+.k{color:#7fd3dc}.s{color:#f6c38b}.n{color:#c9a7ff}.m{color:#8aa3a8}
+.chip{display:inline-block;padding:8px 18px;border-radius:10px;font-weight:700;font-size:26px;font-family:"JetBrains Mono",monospace}
+.c-ok{background:#163f33;color:#6ee7b7;border:1px solid #2f7a5f}.c-bad{background:#4a1820;color:#ff9aa4;border:1px solid #8a2d3a}.c-amb{background:#4a3410;color:#ffd38a;border:1px solid #8a6420}
+/* s1 */
+.lab{font-size:24px;font-weight:700;color:#9fc0c4;letter-spacing:.08em;display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.badge{background:#f2836b;color:#2a0f08;border-radius:999px;padding:4px 14px;font-size:20px;letter-spacing:0}
+.orow{position:relative;display:grid;grid-template-columns:170px 1fr auto;gap:18px;align-items:center;background:#eef3f3;color:#14262b;border-radius:16px;padding:18px 22px;margin-top:14px;font-size:25px}
+.orow b{font-family:"JetBrains Mono",monospace;font-size:23px}
+.orow i{font-style:normal;font-weight:700}
+.note{width:100%;height:100%;background:#fbf3d6;border-radius:10px;box-shadow:0 40px 90px rgba(0,0,0,.45);transform:rotate(-2.5deg);border-left:14px solid #c9a15a;background-image:repeating-linear-gradient(transparent 0 61px,#e7dcb8 61px 63px);padding:34px 40px;box-sizing:border-box;font-family:Caveat,cursive;font-size:46px;color:#3b2f22;line-height:62px}
+.note .l{position:relative;opacity:0}
+.x{color:#c0392b;text-decoration:line-through}
+.rq{color:#c0392b}
+/* s2 */
+.pain{width:440px;height:400px;padding:36px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;transform:perspective(1200px) rotateY(9deg) rotateX(4deg)}
+.pain h3{margin:0;font-size:46px;font-weight:800;text-align:center}
+.tag{position:absolute;top:-18px;right:24px;background:#e8604a;color:#fff;font-weight:800;font-size:20px;letter-spacing:.08em;padding:8px 16px;border-radius:10px;transform:rotate(4deg)}
+.vis{height:190px;display:grid;place-items:center}
+.mini{background:#eef3f3;color:#14262b;border-radius:12px;padding:12px 20px;font-size:24px;font-weight:600}
+/* s4 */
+.node{width:260px;height:250px;box-sizing:border-box;padding:28px 20px;text-align:center;transition:none}
+.node .ic{width:84px;height:84px;margin:0 auto 18px;border-radius:22px;display:grid;place-items:center;background:rgba(58,166,176,.18)}
+.node b{display:block;font-size:30px}
+.node small{display:block;font-size:21px;color:#9fc0c4;margin-top:6px}
+#pk{position:absolute;top:478px;width:56px;height:56px;margin-left:-28px;border-radius:50%;background:#f2836b;box-shadow:0 0 0 10px rgba(242,131,107,.22),0 0 60px #f2836b;display:grid;place-items:center;font-weight:800;font-size:17px;color:#2a0f08;opacity:0}
+/* terminal */
+.term{border-radius:22px;background:#071419;border:1px solid rgba(255,255,255,.12);box-shadow:0 50px 100px rgba(0,0,0,.5);overflow:hidden}
+.tbar{height:54px;background:#0f2229;display:flex;align-items:center;gap:12px;padding:0 22px;font-size:21px;color:#8aa3a8}
+.tbar i{width:15px;height:15px;border-radius:50%;background:#ff5f57}.tbar i+i{background:#febc2e}.tbar i+i+i{background:#28c840}
+.tbody{padding:28px 34px}
+/* s6 OMS */
+.oms{border-radius:22px;background:#f4f7f6;color:#14262b;overflow:hidden;box-shadow:0 50px 100px rgba(0,0,0,.5)}
+.oms .tbar{background:#e4ebe9;color:#5a6b70}
+.omsh{display:flex;align-items:center;gap:26px;background:#1f6b4a;color:#fff;padding:18px 30px;font-size:24px}
+.omsh b{font-size:30px}
+.otab{display:grid;grid-template-columns:140px 1fr 150px 100px 230px;align-items:center;gap:16px;padding:16px 30px;font-size:23px;border-bottom:1px solid #dde5e2}
+.otab.h{font-size:19px;color:#6a7b80;font-weight:700}
+.spill{display:inline-block;border-radius:999px;padding:5px 16px;font-weight:700;font-size:20px;background:#fff1cf;color:#7a5200}
+.btn{display:inline-block;border-radius:10px;padding:12px 18px;font-weight:700;font-size:21px;text-align:center}
+#cur6{position:absolute;width:40px;height:40px;opacity:0;z-index:5}
+#rip6{position:absolute;width:20px;height:20px;border-radius:50%;border:4px solid #f2836b;opacity:0;z-index:4}
+/* s7 */
+.rec{background:#fff;color:#14262b;border-radius:24px;padding:36px 40px;box-sizing:border-box;box-shadow:0 50px 100px rgba(0,0,0,.5)}
+.rec .f{display:grid;grid-template-columns:230px 1fr;padding:14px 0;border-bottom:1px solid #e3e8ea;font-size:26px}
+.rec .f span{color:#6a7b80}
+/* s10 */
+.st{width:450px;height:150px;box-sizing:border-box;padding:24px 32px;display:flex;align-items:center;gap:28px}
+.st b{font-family:"JetBrains Mono",monospace;font-size:66px}
+.st span{font-size:28px;font-weight:600;line-height:1.25}
+/* s11 */
+.lg{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:start;font-size:22px;margin-top:16px;position:relative}
+.lg .chip{font-size:22px;padding:4px 0;text-align:center}
+.lg span{font-family:"JetBrains Mono",monospace;color:#c7d6d8;line-height:1.4}
+#hl11{position:absolute;border:4px solid #f2836b;border-radius:10px;box-shadow:0 0 0 9999px rgba(5,15,20,.35)}
+#blur11{position:absolute;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);background:rgba(255,255,255,.35);border-radius:6px;display:grid;place-items:center;font-size:17px;font-weight:700;color:#073c73}
+/* subtitles */
+#sub{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);max-width:1560px;text-align:center;font-size:34px;font-weight:600;line-height:1.35;padding:12px 30px;border-radius:16px;background:rgba(0,0,0,.5);color:#fff;opacity:0}
+#black{position:absolute;inset:0;background:#000;opacity:0}
+</style>
+</head>
+<body>
+<div id="stage">
+ <div class="blob" id="b1" style="width:900px;height:900px;background:#1b6672;opacity:.75"></div>
+ <div class="blob" id="b2" style="width:760px;height:760px;background:#a8574a;opacity:.38"></div>
+ <div class="blob" id="b3" style="width:700px;height:700px;background:#0f5160;opacity:.7"></div>
+ <div class="tint" id="tR" style="background:radial-gradient(ellipse at 50% 60%,rgba(200,40,60,.32),transparent 65%)"></div>
+ <div class="tint" id="tA" style="background:radial-gradient(ellipse at 50% 60%,rgba(220,150,40,.28),transparent 65%)"></div>
+
+ <!-- 1. Problem -->
+ <section class="sc" id="s1" data-a="0" data-b="10">
+  <div class="in glass" data-t="0.2" style="left:140px;top:120px;width:680px;padding:34px 36px 40px;box-sizing:border-box">
+   <div class="lab">CHAILEAF OMS &middot; NEW ORDERS <span class="badge">12 new</span></div>
+   <div class="orow in rel" data-t="0.7" data-fx="up"><b>ORD-1996</b><span>Leaf &amp; Ladle, Indiranagar</span><i>&#8377;2,400</i></div>
+   <div class="orow in rel" data-t="1.1" data-fx="up"><b>ORD-1997</b><span>Brew Room, HSR Layout</span><i>&#8377;960</i></div>
+   <div class="orow in rel" data-t="1.5" data-fx="up"><b>ORD-1998</b><span>Chai Point Koramangala</span><i>&#8377;1,840</i></div>
+   <div class="orow in rel" data-t="1.9" data-fx="up"><b>ORD-1999</b><span>Kettle House, JP Nagar</span><i>&#8377;3,150</i></div>
+   <div class="orow in rel" data-t="2.3" data-fx="up"><b>ORD-2000</b><span>Tea Trails, Whitefield</span><i>&#8377;720</i></div>
+  </div>
+  <div class="in" data-t="2.8" data-fx="pop" style="left:1120px;top:200px;width:580px;height:460px">
+   <div class="note">
+    <div class="l" data-t="3.2">Copy to Salesforce:</div>
+    <div class="l" data-t="3.7">ORD-1996 &#8377;2,400 &#10003;</div>
+    <div class="l" data-t="4.2">ORD-1997 <span class="x">&#8377;960</span> &#8377;690?</div>
+    <div class="l" data-t="4.7">ORD-1998 <span class="rq">entered twice??</span></div>
+    <div class="l" data-t="5.2">1999, 2000... <span class="rq">tomorrow!!</span></div>
+   </div>
+  </div>
+  <div class="in pill" data-t="5.6" data-fx="pop" style="left:1220px;top:90px;background:#4a1820;border-color:#8a2d3a">Sales: &ldquo;Where's my order?&rdquo; <span class="badge" style="background:#ff6b78">4</span></div>
+  <h1 class="in" data-t="6.2" data-fx="blur" style="left:0;right:0;top:790px;text-align:center;font-size:92px">Orders, <span class="co">copied by hand.</span></h1>
+ </section>
+
+ <!-- 2. Pain -->
+ <section class="sc" id="s2" data-a="10" data-b="18">
+  <div class="in" data-t="0.3" data-fx="pop" style="left:250px;top:250px"><div class="glass pain"><span class="tag">MISMATCH</span><div class="vis"><div><div class="mini">OMS &nbsp;&#8377;960</div><div class="mini" style="margin-top:14px;background:#fde3e3;color:#8a1c2a">Salesforce &nbsp;&#8377;690</div></div></div><h3>Typos</h3></div></div>
+  <div class="in" data-t="1.3" data-fx="pop" style="left:740px;top:250px"><div class="glass pain"><span class="tag">DUPLICATE</span><div class="vis"><div style="position:relative;width:300px;height:130px"><div class="mini" style="position:absolute;left:0;top:0">ORD-1998 &middot; Chai Point</div><div class="mini" style="position:absolute;left:26px;top:56px;background:#fde3e3;color:#8a1c2a">ORD-1998 &middot; Chai Point</div></div></div><h3>Duplicates</h3></div></div>
+  <div class="in" data-t="2.3" data-fx="pop" style="left:1230px;top:250px"><div class="glass pain"><span class="tag">DELAY</span><div class="vis"><svg width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="none" stroke="#eef4f4" stroke-width="8"/><line id="clk2" x1="75" y1="75" x2="75" y2="30" stroke="#f2836b" stroke-width="8" stroke-linecap="round"/><line x1="75" y1="75" x2="105" y2="75" stroke="#eef4f4" stroke-width="8" stroke-linecap="round"/></svg></div><h3>Hours late</h3></div></div>
+  <h2 class="in" data-t="4.4" data-fx="blur" style="left:0;right:0;top:760px;text-align:center;font-size:64px;color:#cfe0e2">&hellip;on every single order.</h2>
+ </section>
+
+ <!-- 3. Reveal -->
+ <section class="sc" id="s3" data-a="18" data-b="26">
+  <div class="in" data-t="0.3" data-fx="pop" style="left:880px;top:200px;width:160px;height:160px;border-radius:40px;background:linear-gradient(145deg,#3aa6b0,#1f6b77);display:grid;place-items:center;box-shadow:0 30px 70px rgba(0,0,0,.4)">
+   <svg width="92" height="92" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h11"/><path d="M10 8l4 4-4 4"/><rect x="15" y="4" width="6" height="16" rx="2"/></svg>
+  </div>
+  <h1 class="in" data-t="0.9" data-fx="blur" style="left:0;right:0;top:420px;text-align:center;font-size:160px">Remote <span class="co">Call-In</span></h1>
+  <div class="in lead" data-t="1.9" data-fx="up" style="left:0;right:0;top:620px;text-align:center;font-size:46px;color:#d5e4e6">Let the OMS call Salesforce directly.</div>
+  <div class="in" data-t="2.8" data-fx="up" style="left:0;right:0;top:730px;text-align:center"><span class="pill"><span class="dot" style="background:#f2836b"></span>Pattern 2 &middot; Salesforce integration patterns</span></div>
+ </section>
+
+ <!-- 4. The path -->
+ <section class="sc" id="s4" data-a="26" data-b="40">
+  <div class="in eye" data-t="0.2" style="left:130px;top:120px">HOW IT WORKS</div>
+  <h1 class="in" data-t="0.3" data-fx="blur" style="left:130px;top:165px;font-size:80px">The path of <span class="co">one order</span></h1>
+  <div class="in" data-t="0.4" data-fx="fade" style="left:260px;top:503px;width:1400px;height:4px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 14px,transparent 14px 28px)"></div>
+  <div class="in glass node" id="n1" data-t="0.7" data-fx="up" style="left:130px;top:380px"><div class="ic"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#9ee6c4" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M8 21h8"/></svg></div><b>OMS</b><small>The caller</small></div>
+  <div class="in glass node" id="n2" data-t="1.0" data-fx="up" style="left:480px;top:380px"><div class="ic"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#7fd3dc" stroke-width="2"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/></svg></div><b>OAuth token</b><small>External Client App</small></div>
+  <div class="in glass node" id="n3" data-t="1.3" data-fx="up" style="left:830px;top:380px"><div class="ic"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#7fd3dc" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div><b>Login check</b><small>Bearer token valid?</small></div>
+  <div class="in glass node" id="n4" data-t="1.6" data-fx="up" style="left:1180px;top:380px"><div class="ic"><span class="mono" style="font-size:36px;color:#7fd3dc;font-weight:600">{ }</span></div><b>Apex REST</b><small class="mono">/orders/v1</small></div>
+  <div class="in glass node" id="n5" data-t="1.9" data-fx="up" style="left:1530px;top:380px"><div class="ic"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#7fd3dc" stroke-width="2"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></div><b>Records</b><small>Order + Account</small></div>
+  <div id="pk">JSON</div>
+  <div class="in" data-t="2.6" data-fx="fade" style="left:0;right:0;top:720px;text-align:center"><span class="pill" id="cap4">&nbsp;</span></div>
+ </section>
+
+ <!-- 5. Token -->
+ <section class="sc" id="s5" data-a="40" data-b="56">
+  <div class="in eye" data-t="0.2" style="left:130px;top:220px">STEP 1</div>
+  <h1 class="in" data-t="0.3" data-fx="blur" style="left:130px;top:265px;font-size:108px">Get a <span class="co">pass.</span></h1>
+  <div class="in lead" data-t="0.9" data-fx="up" style="left:130px;top:410px;width:700px">OAuth 2.0 Client Credentials on an External Client App. Client ID and secret in, access token out.</div>
+  <div class="in" data-t="8.2" data-fx="left" style="left:130px;top:640px"><span class="pill"><span class="dot"></span>Calls run as the app's Run As user</span></div>
+  <div class="in" data-t="9.4" data-fx="left" style="left:130px;top:740px"><span class="pill"><span class="dot" style="background:#7fd3dc"></span>Tokens expire: just get a new one</span></div>
+  <div class="in term" data-t="0.6" data-fx="right" style="left:960px;top:150px;width:830px;height:680px">
+   <div class="tbar"><i></i><i></i><i></i><span style="margin-left:14px">OMS &rarr; Salesforce</span></div>
+   <div class="tbody"><div class="code" id="ty5"></div>
+    <div id="r5" style="opacity:0;margin-top:26px;border-top:1px solid rgba(255,255,255,.12);padding-top:24px"><span class="chip c-ok">HTTP 200 &middot; 703 ms</span><div class="code" style="margin-top:16px">{ <span class="k">"access_token"</span>: <span class="s">"&bull;&bull;&bull;&bull;&bull;&bull; (hidden)"</span>,
+  <span class="k">"token_type"</span>: <span class="s">"Bearer"</span>,
+  <span class="k">"scope"</span>: <span class="s">"api"</span> }</div></div>
+   </div>
+  </div>
+  <div class="in" data-t="11.5" data-fx="up" style="left:960px;top:860px"><span class="pill" style="background:#4a1820;border-color:#8a2d3a"><span class="dot" style="background:#ff6b78"></span>Never log the token or the secret</span></div>
+ </section>
+
+ <!-- 6. Send the order -->
+ <section class="sc" id="s6" data-a="56" data-b="72">
+  <div class="in eye" data-t="0.2" style="left:130px;top:250px">STEP 2</div>
+  <h1 class="in" data-t="0.3" data-fx="blur" style="left:130px;top:295px;font-size:100px">Send the<br><span class="co">order.</span></h1>
+  <div class="in lead" data-t="0.9" data-fx="up" style="left:130px;top:530px;width:620px">The OMS posts the order as JSON to your Apex REST endpoint.</div>
+  <div class="in" data-t="10" data-fx="left" style="left:130px;top:760px"><span class="pill"><span class="dot"></span>Salesforce returns its record ID</span></div>
+  <div class="in oms" data-t="0.5" data-fx="right" style="left:800px;top:110px;width:1000px">
+   <div class="tbar"><i></i><i></i><i></i><span style="margin-left:14px">oms.chaileaf.example/orders &middot; mock OMS screen</span></div>
+   <div class="omsh"><b>ChaiLeaf Supply</b><span>Orders</span><span style="opacity:.7">Customers</span><span style="opacity:.7">Integrations</span></div>
+   <div class="otab h"><span>ORDER</span><span>CUSTOMER</span><span>AMOUNT</span><span>STATUS</span><span>SALESFORCE</span></div>
+   <div class="otab"><span class="mono">ORD-2001</span><span style="font-size:21px">Chai Point Koramangala<br><small class="mono" style="color:#6a7b80;font-size:18px">OMS-C-310</small></span><span>&#8377;1,840.00</span><span><span class="spill">Paid</span></span><span><span class="btn" id="b6">Send to Salesforce</span></span></div>
+  </div>
+  <div class="in term" id="j6" data-t="3.6" data-o="8.3" data-fx="up" style="left:800px;top:500px;width:1000px;height:410px">
+   <div class="tbody"><div class="code"><span class="m">POST</span> /services/apexrest/orders/v1
+{ <span class="k">"orderNumber"</span>: <span class="s">"ORD-2001"</span>,
+  <span class="k">"customer"</span>: { <span class="k">"externalId"</span>: <span class="s">"OMS-C-310"</span>,
+                <span class="k">"name"</span>: <span class="s">"Chai Point Koramangala"</span> },
+  <span class="k">"amount"</span>: <span class="n">1840.0</span>, <span class="k">"status"</span>: <span class="s">"Paid"</span>,
+  <span class="k">"orderDate"</span>: <span class="s">"2026-12-08"</span>, <span class="k">"sourceSystem"</span>: <span class="s">"OMS"</span> }</div></div>
+  </div>
+  <div class="in term" data-t="8.6" data-fx="up" style="left:800px;top:500px;width:1000px;height:410px">
+   <div class="tbody"><span class="chip c-ok">HTTP 201 Created &middot; 1487 ms</span><div class="code" style="margin-top:20px">{ <span class="k">"created"</span>: <span class="n">true</span>,
+  <span class="k">"orderId"</span>: <span class="s">"a00gK00001b5DV4QAM"</span>,
+  <span class="k">"accountId"</span>: <span class="s">"001gK00001wVpO4QAK"</span>,
+  <span class="k">"orderNumber"</span>: <span class="s">"ORD-2001"</span>, <span class="k">"status"</span>: <span class="s">"Paid"</span> }</div></div>
+  </div>
+  <div id="rip6"></div>
+  <svg id="cur6" viewBox="0 0 24 24"><path d="M4 2l16 10-7 1.5L9.5 21z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>
+ </section>
+
+ <!-- 7. No duplicate -->
+ <section class="sc" id="s7" data-a="72" data-b="84">
+  <h1 class="in" data-t="0.2" data-fx="blur" style="left:0;right:0;top:120px;text-align:center;font-size:86px">Same order. <span class="co">No duplicate.</span></h1>
+  <div class="in glass" data-t="0.8" data-fx="left" style="left:150px;top:390px;width:720px;padding:26px 30px;box-sizing:border-box;font-size:28px;display:flex;justify-content:space-between;align-items:center"><span class="mono">POST ORD-2001 &middot; <b>Paid</b></span><span class="chip c-ok">201 Created</span></div>
+  <div class="in glass" data-t="3.0" data-fx="left" style="left:150px;top:560px;width:720px;padding:26px 30px;box-sizing:border-box;font-size:28px;display:flex;justify-content:space-between;align-items:center"><span class="mono">POST ORD-2001 &middot; <b>Shipped</b></span><span class="chip c-ok">200 OK</span></div>
+  <svg class="in" data-t="0" data-fx="fade" style="left:0;top:0" width="1920" height="1080"><path id="a7a" d="M880 430 C 1000 430, 1020 520, 1150 540" fill="none" stroke="#4fd1a1" stroke-width="5" stroke-dasharray="400" stroke-dashoffset="400"/><path id="a7b" d="M880 600 C 1000 600, 1020 560, 1150 548" fill="none" stroke="#7fd3dc" stroke-width="5" stroke-dasharray="400" stroke-dashoffset="400"/></svg>
+  <div class="in rec" data-t="1.6" data-fx="pop" style="left:1160px;top:340px;width:620px">
+   <div style="color:#6a7b80;font-size:24px;font-weight:600">Customer Order</div>
+   <div style="font-size:54px;font-weight:800;margin:4px 0 14px">ORD-2001</div>
+   <div class="f"><span>Status</span><b id="st7">Paid</b></div>
+   <div class="f"><span>Record ID</span><b class="mono" style="font-size:24px">a00gK00001b5DV4QAM</b></div>
+   <div class="f" style="border:0"><span>Records</span><b>1 &nbsp;<span id="cf7" class="chip c-ok" style="font-size:20px;opacity:0">created: false</span></b></div>
+  </div>
+  <div class="in" data-t="6.8" data-fx="up" style="left:0;right:0;top:800px;text-align:center"><span class="pill"><span class="dot"></span>Upsert on Order_Number__c, an External ID = safe retries</span></div>
+ </section>
+
+ <!-- 8. 401 -->
+ <section class="sc" id="s8" data-a="84" data-b="100">
+  <div class="in eye" data-t="0.1" style="left:0;right:0;top:120px;text-align:center;color:#ff6b78">WHAT IF&hellip;</div>
+  <h1 class="in" data-t="0.2" data-fx="blur" style="left:0;right:0;top:165px;text-align:center;font-size:96px">The token is <span class="rd">missing?</span></h1>
+  <div class="in glass" id="q8" data-t="0.8" data-fx="fade" style="left:120px;top:420px;width:600px;padding:28px 32px;box-sizing:border-box">
+   <div class="mono" style="font-size:25px">GET /services/apexrest/<br>orders/v1/ORD-2001</div>
+   <div class="mono rd" style="font-size:23px;margin-top:12px">no Authorization header</div>
+  </div>
+  <svg class="in" data-t="0.6" data-fx="pop" style="left:870px;top:380px" width="200" height="230" viewBox="0 0 24 27"><path id="sh8" d="M12 1l10 3.6v8c0 7-4.6 11.3-10 12.9C6.6 23.9 2 19.6 2 12.6v-8z" fill="#173f4a" stroke="#7fd3dc" stroke-width="1"/><path id="sx8" d="M8 9.5l8 8M16 9.5l-8 8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity="0"/></svg>
+  <div class="in glass" id="ap8" data-t="1.2" data-fx="fade" style="left:1320px;top:420px;width:440px;padding:30px;box-sizing:border-box;text-align:center">
+   <div class="mono" style="font-size:52px;color:#7fd3dc">{ }</div><b style="font-size:30px">Apex REST</b>
+   <div id="nr8" style="font-size:24px;color:#ff9aa4;margin-top:8px;opacity:0">never reached</div>
+  </div>
+  <div class="in" data-t="4.6" data-fx="pop" style="left:0;right:0;top:670px;text-align:center"><span class="chip c-bad" style="font-size:36px;padding:14px 28px">401 &middot; INVALID_SESSION_ID &middot; 363 ms</span></div>
+  <div class="in" data-t="9.4" data-fx="up" style="left:230px;top:810px"><span class="pill"><span class="dot"></span>Get a fresh token, retry once</span></div>
+  <div class="in" data-t="10.6" data-fx="up" style="left:830px;top:810px"><span class="pill"><span class="dot" style="background:#f5b84a"></span>Still failing? Check the app and its Run As user</span></div>
+ </section>
+
+ <!-- 9. 400 -->
+ <section class="sc" id="s9" data-a="100" data-b="114">
+  <div class="in eye" data-t="0.1" style="left:0;right:0;top:120px;text-align:center;color:#f5b84a">WHAT IF&hellip;</div>
+  <h1 class="in" data-t="0.2" data-fx="blur" style="left:0;right:0;top:165px;text-align:center;font-size:96px">The data is <span class="am">wrong?</span></h1>
+  <div class="in term" data-t="0.8" data-fx="left" style="left:140px;top:360px;width:760px;height:400px">
+   <div class="tbody"><div class="code"><span class="m">POST</span> /services/apexrest/orders/v1
+{ <span class="k">"orderNumber"</span>: <span class="s b9">""</span>,
+  <span class="k">"customer"</span>: { <span class="k">"name"</span>: <span class="s">"No Id Ltd"</span> <span class="b9 m">/* no ID */</span> },
+  <span class="k">"amount"</span>: <span class="n b9">-10</span>,
+  <span class="k">"status"</span>: <span class="s b9">"Lost"</span> }</div></div>
+  </div>
+  <div class="in term" data-t="3.0" data-fx="right" style="left:980px;top:360px;width:800px;height:400px">
+   <div class="tbody"><span class="chip c-amb">400 &middot; VALIDATION_FAILED &middot; 508 ms</span>
+    <div style="font-size:27px;margin:20px 0 6px;font-weight:600">The order has 4 problem(s).</div>
+    <div class="in rel" data-t="3.6" data-fx="left" style="font-size:25px;margin-top:10px"><span class="rd">&#10005;</span> orderNumber is required.</div>
+    <div class="in rel" data-t="4.1" data-fx="left" style="font-size:25px;margin-top:10px"><span class="rd">&#10005;</span> customer.externalId is required.</div>
+    <div class="in rel" data-t="4.6" data-fx="left" style="font-size:25px;margin-top:10px"><span class="rd">&#10005;</span> amount is required and must be 0 or more.</div>
+    <div class="in rel" data-t="5.1" data-fx="left" style="font-size:25px;margin-top:10px"><span class="rd">&#10005;</span> status must be one of: New, Paid, Shipped, Cancelled.</div>
+   </div>
+  </div>
+  <div class="in" data-t="8.2" data-fx="up" style="left:0;right:0;top:820px;text-align:center"><span class="pill"><span class="dot" style="background:#f5b84a"></span>Nothing saved. Fix the data, then resend.</span></div>
+ </section>
+
+ <!-- 10. Status codes -->
+ <section class="sc" id="s10" data-a="114" data-b="124">
+  <h1 class="in" data-t="0.2" data-fx="blur" style="left:0;right:0;top:130px;text-align:center;font-size:86px">Every answer is a <span class="co">clear status.</span></h1>
+  <div class="in glass st" data-t="0.7" data-fx="pop" style="left:210px;top:320px;border-color:#2f7a5f"><b class="gr">201</b><span>Created</span></div>
+  <div class="in glass st" data-t="1.0" data-fx="pop" style="left:735px;top:320px;border-color:#2f7a5f"><b class="gr">200</b><span>Updated,<br>no duplicate</span></div>
+  <div class="in glass st" data-t="1.3" data-fx="pop" style="left:1260px;top:320px;border-color:#8a6420"><b class="am">400</b><span>Bad data:<br>fix, then resend</span></div>
+  <div class="in glass st" data-t="1.6" data-fx="pop" style="left:210px;top:500px;border-color:#8a2d3a"><b class="rd">401</b><span>No token:<br>log in again</span></div>
+  <div class="in glass st" data-t="1.9" data-fx="pop" style="left:735px;top:500px;border-color:#8a2d3a"><b class="rd">409</b><span>A data rule<br>failed</span></div>
+  <div class="in glass st" data-t="2.2" data-fx="pop" style="left:1260px;top:500px;border-color:#8a2d3a"><b class="rd">500</b><span>Unexpected:<br>retry later</span></div>
+  <div class="in glass" data-t="5.2" data-fx="up" style="left:410px;top:720px;width:1100px;padding:28px 40px;box-sizing:border-box;font-size:32px;text-align:center"><b class="co">Savepoint</b> &nbsp;Account and order are saved together, or not at all.</div>
+ </section>
+
+ <!-- 11. Proof -->
+ <section class="sc" id="s11" data-a="124" data-b="138">
+  <div class="in eye" data-t="0.1" style="left:110px;top:140px;color:#4fd1a1">LIVE IN THE INTDEV ORG</div>
+  <h1 class="in" data-t="0.2" data-fx="blur" style="left:110px;top:185px;font-size:76px">For real,<br>in <span class="co">Salesforce.</span></h1>
+  <div class="in" data-t="0" data-fx="fade" style="left:110px;top:390px;width:600px">
+   <div class="lg in rel" data-t="3.4" data-fx="left"><span class="chip c-ok">200</span><span>token &middot; 703 ms</span></div>
+   <div class="lg in rel" data-t="4.2" data-fx="left"><span class="chip c-ok">201</span><span>ORD-2001 Paid &middot; 1487 ms</span></div>
+   <div class="lg in rel" data-t="5.0" data-fx="left"><span class="chip c-ok">200</span><span>ORD-2001 Shipped &middot; 740 ms</span></div>
+   <div class="lg in rel" data-t="5.8" data-fx="left"><span class="chip c-amb">400</span><span>bad order &middot; 508 ms</span></div>
+   <div class="lg in rel" data-t="6.6" data-fx="left"><span class="chip c-bad">401</span><span>no token &middot; 363 ms</span></div>
+  </div>
+  <div class="in oms" data-t="0.5" data-fx="right" style="left:740px;top:150px;width:1080px">
+   <div class="tbar"><i></i><i></i><i></i><span style="margin-left:14px">intdev &middot; Customer Order &middot; ORD-2001</span></div>
+   <div style="position:relative;width:1080px;height:440px;overflow:hidden">
+    <img src="history.jpg" alt="" style="width:1080px;height:551px;display:block">
+    <div id="blur11" style="left:436px;top:279px;width:160px;height:84px">Run As user</div>
+    <div id="hl11"></div>
+   </div>
+  </div>
+  <div class="in" data-t="1.6" data-fx="up" style="left:740px;top:700px"><span class="pill" id="cap11">&nbsp;</span></div>
+ </section>
+
+ <!-- 12. End card -->
+ <section class="sc" id="s12" data-a="138" data-b="150.1">
+  <div class="in" data-t="0.2" data-fx="pop" style="left:900px;top:130px;width:120px;height:120px;border-radius:32px;background:linear-gradient(145deg,#3aa6b0,#1f6b77);display:grid;place-items:center">
+   <svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h11"/><path d="M10 8l4 4-4 4"/><rect x="15" y="4" width="6" height="16" rx="2"/></svg>
+  </div>
+  <div class="in" data-t="0.5" data-fx="up" style="left:0;right:0;top:275px;text-align:center;font-size:40px;font-weight:700">Remote <span class="co">Call-In</span></div>
+  <h1 class="in" data-t="0.9" data-fx="blur" style="left:0;right:0;top:360px;text-align:center;font-size:120px">Others call.<br><span class="co">Salesforce answers.</span></h1>
+  <div class="in" data-t="2.2" data-fx="up" style="left:0;right:0;top:650px;text-align:center;display:flex;gap:18px;justify-content:center">
+   <span class="pill" style="font-size:26px">OAuth token</span><span class="pill" style="font-size:26px">Apex REST</span><span class="pill" style="font-size:26px">Upsert by External ID</span><span class="pill" style="font-size:26px">Clear status codes</span>
+  </div>
+  <div class="in" data-t="3.4" data-fx="pop" style="left:0;right:0;top:780px;text-align:center"><span class="pill" style="background:#e8705a;border-color:#e8705a;color:#fff;font-size:34px">Next: Fire and Forget</span></div>
+ </section>
+
+ <div id="vig"></div>
+ <div id="sub"></div>
+ <div id="black"></div>
+</div>
+
+<script>
+{
+const DUR = 150;
+const NARR = [
+ [0.5,"A tea supplier takes café orders in its Order Management System, the OMS."],
+ [5,"But the sales team works in Salesforce, so someone copies every order by hand."],
+ [10.5,"That means typos, duplicate records, and orders that show up hours late."],
+ [18.5,"The fix is Remote Call-In. The outside system calls into Salesforce itself, the moment an order is saved."],
+ [26.5,"Here's the path of one order."],
+ [29,"The OMS gets an access token. Salesforce checks it at the door."],
+ [33.5,"Your Apex REST class validates the order, and an upsert saves it."],
+ [37.5,"Salesforce replies: 201 Created."],
+ [40.5,"Step one: get a pass. The OMS trades its client ID and secret for an access token."],
+ [47,"That's Client Credentials on an External Client App. Calls run as its Run As user."],
+ [52.5,"Never log the token, or the secret."],
+ [56.5,"Step two: send the order. The OMS posts it as JSON to your Apex REST endpoint."],
+ [63.5,"Salesforce answers 201 Created, in about one and a half seconds, with the new record ID."],
+ [72.5,"Later, the order ships, and the OMS sends it again."],
+ [77,"We upsert on the order number, an External ID, so the same record is updated. 200. No duplicate."],
+ [84.5,"What if the token is missing, or expired?"],
+ [88,"Salesforce stops the call at the door with a 401, before any of your code runs."],
+ [93.5,"Get a fresh token and retry once. Still failing? Check the app and its Run As user."],
+ [100.5,"What if the data is wrong?"],
+ [103,"Your Apex lists every problem in a single 400 response, and saves nothing."],
+ [108.5,"Resending won't help. The OMS has to fix the order first."],
+ [114.5,"Every outcome is a clear status code the OMS can act on."],
+ [119.5,"And a savepoint makes each order all or nothing."],
+ [124.5,"Here it is for real, in our Salesforce org."],
+ [127.5,"ORD-2001 was created by the first call, then changed from Paid to Shipped by the second."],
+ [134,"Same record, a full audit trail, and every response in the OMS log."],
+ [138.5,"A token, a contract, an upsert, and a clear answer. That's Remote Call-In."],
+ [145,"Next up: Fire and Forget."]
+];
+window.NARR = NARR;
+const SUBS = NARR.map((n,i) => [n[0], i+1 < NARR.length ? NARR[i+1][0] - 0.25 : 148.6, n[1]]);
+const cl = (v,a=0,b=1) => Math.max(a, Math.min(b, v));
+const eo = p => 1 - Math.pow(1 - cl(p), 3);
+const eio = p => { p = cl(p); return p < .5 ? 4*p*p*p : 1 - Math.pow(-2*p+2, 3)/2; };
+const $ = id => document.getElementById(id);
+const scenes = [...document.querySelectorAll(".sc")].map(s => ({ el: s, a: +s.dataset.a, b: +s.dataset.b, ins: [...s.querySelectorAll(".in")], ls: [...s.querySelectorAll(".l")] }));
+const path = (t, keys) => { if (t <= keys[0][0]) return keys[0][1]; for (let i = 1; i < keys.length; i++) if (t < keys[i][0]) return keys[i-1][1] + (keys[i][1]-keys[i-1][1]) * eio((t-keys[i-1][0])/(keys[i][0]-keys[i-1][0])); return keys[keys.length-1][1]; };
+
+function anim(el, l) {
+ const t0 = +(el.dataset.t || 0), o = el.dataset.o, fx = el.dataset.fx || "up";
+ const p = eo((l - t0) / 0.75);
+ const q = o ? eo((l - +o) / 0.45) : 0;
+ el.style.opacity = (p * (1 - q)).toFixed(3);
+ const r = 1 - p;
+ let tr = "";
+ if (fx === "up") tr = `translateY(${r*44}px)`;
+ else if (fx === "left") tr = `translateX(${-r*70}px)`;
+ else if (fx === "right") tr = `translateX(${r*70}px)`;
+ else if (fx === "pop") tr = `scale(${0.86 + 0.14*p})`;
+ else if (fx === "blur") { tr = `translateY(${r*24}px)`; el.style.filter = r > 0.001 ? `blur(${r*14}px)` : "none"; }
+ if (q) tr += ` translateY(${-q*30}px)`;
+ el.style.transform = tr;
+}
+
+const TYPE5 = 'POST /services/oauth2/token\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=client_credentials\n&client_id=••••••••\n&client_secret=••••••••';
+const HOOK = {
+ s1(l) { scenes[0].ls.forEach(e => { const p = eo((l - +e.dataset.t)/0.5); e.style.opacity = p; e.style.left = (1-p)*-20 + "px"; }); },
+ s2(l) { $("clk2").setAttribute("transform", `rotate(${l*120} 75 75)`); },
+ s4(l) {
+  const x = path(l, [[3,260],[4.5,610],[5.5,610],[6.5,960],[7.5,960],[8.5,1310],[9.5,1310],[10.5,1660],[11.5,1660],[13.3,260]]);
+  const pk = $("pk"); pk.style.left = x + "px";
+  pk.style.opacity = l >= 2.6 && l < 13.6 ? eo((l-2.6)/0.4) : 0;
+  const back = l >= 11.5;
+  pk.textContent = back ? "201" : "JSON";
+  pk.style.background = back ? "#4fd1a1" : "#f2836b";
+  pk.style.boxShadow = back ? "0 0 0 10px rgba(79,209,161,.22),0 0 60px #4fd1a1" : "0 0 0 10px rgba(242,131,107,.22),0 0 60px #f2836b";
+  [260,610,960,1310,1660].forEach((cx,i) => { const on = l >= 2.6 && Math.abs(x - cx) < 60; const n = $("n"+(i+1)); n.style.borderColor = on ? (back ? "#4fd1a1" : "#f2836b") : ""; n.style.boxShadow = on ? `0 0 0 3px ${back ? "#4fd1a1" : "#f2836b"},0 40px 90px rgba(0,0,0,.35)` : ""; });
+  const cap = l < 5.5 ? "1 &middot; The OMS gets an access token" : l < 7.5 ? "2 &middot; Salesforce checks it at the door" : l < 9.5 ? "3 &middot; Apex REST validates the order" : l < 11.5 ? "4 &middot; An upsert saves the records" : '<span class="dot"></span>Reply: 201 Created';
+  if ($("cap4").innerHTML !== cap) $("cap4").innerHTML = cap;
+ },
+ s5(l) {
+  const n = Math.max(0, Math.floor((l - 1.6) * 42));
+  const txt = TYPE5.slice(0, n);
+  if ($("ty5").textContent !== txt) $("ty5").textContent = txt;
+  const p = eo((l - 6.8)/0.6); $("r5").style.opacity = p; $("r5").style.transform = `translateY(${(1-p)*20}px)`;
+ },
+ s6(l) {
+  const bx = 1680, by = 330;
+  const cx = path(l, [[1.4,1500],[3,bx]]), cy = path(l, [[1.4,760],[3,by]]);
+  const cur = $("cur6"); cur.style.left = cx + "px"; cur.style.top = cy + "px";
+  cur.style.opacity = l > 1.2 && l < 7 ? eo((l-1.2)/0.3) * (1 - eo((l-6.4)/0.5)) : 0;
+  const rp = (l - 3.1) / 0.6, rip = $("rip6");
+  rip.style.opacity = rp > 0 && rp < 1 ? 1 - rp : 0;
+  const sz = 20 + cl(rp) * 90; rip.style.width = rip.style.height = sz + "px"; rip.style.left = (bx - sz/2) + "px"; rip.style.top = (by - sz/2) + "px";
+  const b = $("b6");
+  const st = l < 3.2 ? ["Send to Salesforce","#1f6b4a","#fff"] : l < 8.6 ? ["Sending…","#e4ebe9","#5a6b70"] : ["Synced · 201","#d9f3e7","#0b5a3c"];
+  if (b.textContent !== st[0]) { b.textContent = st[0]; b.style.background = st[1]; b.style.color = st[2]; }
+ },
+ s7(l) {
+  $("a7a").setAttribute("stroke-dashoffset", 400 * (1 - eo((l-1.4)/0.8)));
+  $("a7b").setAttribute("stroke-dashoffset", 400 * (1 - eo((l-3.6)/0.8)));
+  const s = $("st7"); const sh = l >= 4.6; s.textContent = sh ? "Shipped" : "Paid";
+  const f = cl(1 - (l - 4.6)/1.2); s.style.background = sh && f > 0 ? `rgba(79,209,161,${f*.5})` : "transparent"; s.style.borderRadius = "8px"; s.style.padding = "0 8px";
+  $("cf7").style.opacity = eo((l-5.2)/0.5);
+ },
+ s8(l) {
+  const x = path(l, [[1.2,120],[3.6,300],[4.2,300],[5.4,120]]);
+  $("q8").style.left = x + "px";
+  const hit = l >= 3.8;
+  $("sh8").setAttribute("fill", hit ? "#7a1f2c" : "#173f4a"); $("sh8").setAttribute("stroke", hit ? "#ff6b78" : "#7fd3dc");
+  $("sx8").setAttribute("opacity", hit ? 1 : 0);
+  $("ap8").style.filter = l >= 6 ? "grayscale(1)" : "none"; $("ap8").style.opacity = l >= 6 ? 0.55 : $("ap8").style.opacity;
+  $("nr8").style.opacity = eo((l-6)/0.5);
+ },
+ s9(l) {
+  const p = eo((l - 1.8)/0.6);
+  document.querySelectorAll(".b9").forEach(e => { e.style.background = `rgba(255,107,120,${p*.28})`; e.style.borderRadius = "6px"; e.style.boxShadow = p > 0.05 ? `0 0 0 2px rgba(255,107,120,${p*.8})` : "none"; });
+ },
+ s11(l) {
+  const hl = $("hl11").style;
+  const row = l < 7.2 ? 322 : 280;
+  hl.left = "36px"; hl.width = "991px"; hl.height = "44px"; hl.top = row + "px";
+  hl.opacity = eo((l - 2)/0.5);
+  const cap = l < 7.2 ? '<span class="dot"></span>Created by call 1 &middot; 201' : '<span class="dot" style="background:#7fd3dc"></span>Status Paid &rarr; Shipped by call 2 &middot; 200';
+  if ($("cap11").innerHTML !== cap) $("cap11").innerHTML = cap;
+ }
+};
+
+window.render = function (t) {
+ $("b1").style.transform = `translate(${-250 + Math.sin(t*0.07)*120}px, ${-300 + Math.cos(t*0.05)*80}px)`;
+ $("b2").style.transform = `translate(${1350 + Math.cos(t*0.06)*120}px, ${560 + Math.sin(t*0.08)*70}px)`;
+ $("b3").style.transform = `translate(${700 + Math.sin(t*0.04)*200}px, ${300 + Math.cos(t*0.06)*120}px)`;
+ for (const s of scenes) {
+  const l = t - s.a, len = s.b - s.a;
+  const fin = s.a === 0 ? cl(t / 0.8) : cl(l / 0.6), fout = cl((s.b - t) / 0.6);
+  const v = Math.min(fin, fout);
+  s.el.style.opacity = v.toFixed(3);
+  s.el.style.display = v > 0 ? "block" : "none";
+  if (v <= 0) continue;
+  s.el.style.transform = `scale(${1.035 - 0.035 * eo(l / len)})`;
+  for (const e of s.ins) anim(e, l);
+  if (HOOK[s.el.id]) HOOK[s.el.id](l);
+ }
+ const vis = id => { const s = scenes.find(x => x.el.id === id); return Math.min(cl((t-s.a)/0.8), cl((s.b-t)/0.8)); };
+ $("tR").style.opacity = vis("s8"); $("tA").style.opacity = vis("s9");
+ const sub = SUBS.find(s => t >= s[0] && t < s[1]);
+ const sb = $("sub");
+ if (window.SHOW_SUBS !== false && sub) { if (sb.textContent !== sub[2]) sb.textContent = sub[2]; sb.style.opacity = Math.min(cl((t-sub[0])/0.25), cl((sub[1]-t)/0.25)); }
+ else sb.style.opacity = 0;
+ $("black").style.opacity = cl((t - 148.6) / 1.2);
+};
+window.DUR = DUR;
+render(0);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+{
+ "replayId": 67807180,
+ "seen": [
+  "ba39d4cb-16bc-4d24-89e5-5512c1009361",
+  "e9ed0297-1810-423a-bacf-45786a54b386",
+  "650e2f9f-1139-4a1f-9f87-8339b4efb24e",
+  "ba39d4cb-16bc-4d24-89e5-5512c1009361",
+  "e9ed0297-1810-423a-bacf-45786a54b386",
+  "650e2f9f-1139-4a1f-9f87-8339b4efb24e",
+  "1d561c5e-4386-4e3c-98ca-64a0cc734db9",
+  "ba39d4cb-16bc-4d24-89e5-5512c1009361",
+  "e9ed0297-1810-423a-bacf-45786a54b386",
+  "650e2f9f-1139-4a1f-9f87-8339b4efb24e",
+  "1d561c5e-4386-4e3c-98ca-64a0cc734db9"
+ ],
+ "shipments": [
+  {
+   "orderNumber": "ORD-3002",
+   "orderId": "a00gK00001b6DeHQAU",
+   "customer": "Brew Room, HSR Layout",
+   "amount": 960.0,
+   "requestedAt": "2026-12-08T10:11:18.000Z",
+   "receivedAt": "15:41:24",
+   "replayId": 67807179,
+   "eventUuid": "650e2f9f-1139-4a1f-9f87-8339b4efb24e",
+   "delivery": "caught-up",
+   "status": "Shipped",
+   "callback": {
+    "status": 200,
+    "at": "18:19:02"
+   }
+  },
+  {
+   "orderNumber": "ORD-2002",
+   "orderId": "a00gK00001b5Lu1QAE",
+   "customer": "Chai Point Koramangala",
+   "amount": 560.0,
+   "requestedAt": "2026-12-08T10:11:14.000Z",
+   "receivedAt": "15:41:24",
+   "replayId": 67807178,
+   "eventUuid": "e9ed0297-1810-423a-bacf-45786a54b386",
+   "delivery": "caught-up",
+   "status": "To pick"
+  },
+  {
+   "orderNumber": "ORD-3001",
+   "orderId": "a00gK00001b6DZRQA2",
+   "customer": "Leaf & Ladle, Indiranagar",
+   "amount": 2400.0,
+   "requestedAt": "2026-12-08T10:11:00.000Z",
+   "receivedAt": "15:41:01",
+   "replayId": 67807177,
+   "eventUuid": "ba39d4cb-16bc-4d24-89e5-5512c1009361",
+   "delivery": "live",
+   "status": "Shipped",
+   "callback": {
+    "status": 200,
+    "at": "15:41:51"
+   }
+  }
+ ]
+}

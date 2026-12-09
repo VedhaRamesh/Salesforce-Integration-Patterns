@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DataConnectorIngestApi xmlns="http://soap.sforce.com/2006/04/metadata">
+    <masterLabel>MessagingConsentV2_00DkO000001RvPp</masterLabel>
+    <sourceName>MessagingConsentV2_00DkO000001RvPp</sourceName>
+</DataConnectorIngestApi>

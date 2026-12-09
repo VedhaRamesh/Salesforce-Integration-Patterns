@@ -1,0 +1,189 @@
+{
+ "video": "request-reply.mp4",
+ "duration": 150,
+ "voice": "ElevenLabs, Indian English (to be chosen)",
+ "note": "Each line must be spoken within max_seconds. Use 'say' when present. Render one clip per line, place it at start.",
+ "lines": [
+  {
+   "start": 0.5,
+   "text": "Sales reps type customer addresses into Salesforce by hand.",
+   "end": 4.75,
+   "max_seconds": 4.25
+  },
+  {
+   "start": 5.0,
+   "text": "Cities get misspelled, states get mixed up, and nobody trusts the data.",
+   "end": 10.25,
+   "max_seconds": 5.25
+  },
+  {
+   "start": 10.5,
+   "text": "That means typos, wrong states, and time wasted fixing records.",
+   "end": 18.25,
+   "max_seconds": 7.75
+  },
+  {
+   "start": 18.5,
+   "text": "The fix is Request and Reply. Salesforce asks another system a question, and waits for the answer.",
+   "end": 26.25,
+   "max_seconds": 7.75
+  },
+  {
+   "start": 26.5,
+   "text": "Here's the path of one question.",
+   "end": 28.75,
+   "max_seconds": 2.25
+  },
+  {
+   "start": 29.0,
+   "text": "The user clicks Look up, and Apex builds an HTTP request.",
+   "end": 32.75,
+   "max_seconds": 3.75
+  },
+  {
+   "start": 33.0,
+   "text": "The Named Credential fills in the URL. The External Credential handles the login.",
+   "end": 37.25,
+   "max_seconds": 4.25
+  },
+  {
+   "start": 37.5,
+   "text": "Back comes the answer: 200, with JSON.",
+   "end": 40.25,
+   "max_seconds": 2.75
+  },
+  {
+   "start": 40.5,
+   "text": "Step one: call by name. Apex never holds the URL, only callout:ZipLookup.",
+   "end": 46.75,
+   "max_seconds": 6.25,
+   "say": "Step one: call by name. Apex never holds the URL, only callout colon ZipLookup."
+  },
+  {
+   "start": 47.0,
+   "text": "The Named Credential holds the real address. No Remote Site Setting, no hard-coded URL.",
+   "end": 52.25,
+   "max_seconds": 5.25
+  },
+  {
+   "start": 52.5,
+   "text": "Change the endpoint without a deploy.",
+   "end": 56.25,
+   "max_seconds": 3.75
+  },
+  {
+   "start": 56.5,
+   "text": "Step two: where, how, and who.",
+   "end": 59.25,
+   "max_seconds": 2.75
+  },
+  {
+   "start": 59.5,
+   "text": "The Named Credential is where to call. The External Credential is how to log in.",
+   "end": 64.75,
+   "max_seconds": 5.25
+  },
+  {
+   "start": 65.0,
+   "text": "And the Permission Set decides who may use it. Miss that, and the callout fails.",
+   "end": 72.25,
+   "max_seconds": 7.25
+  },
+  {
+   "start": 72.5,
+   "text": "Step three: wait for the answer.",
+   "end": 75.25,
+   "max_seconds": 2.75
+  },
+  {
+   "start": 75.5,
+   "text": "Salesforce got 200 OK in 259 milliseconds: Beverly Hills, California.",
+   "end": 80.25,
+   "max_seconds": 4.75
+  },
+  {
+   "start": 80.5,
+   "text": "The user waited the whole time. That's what makes it synchronous.",
+   "end": 84.25,
+   "max_seconds": 3.75
+  },
+  {
+   "start": 84.5,
+   "text": "What if the service is slow?",
+   "end": 87.25,
+   "max_seconds": 2.75
+  },
+  {
+   "start": 87.5,
+   "text": "The user can't wait forever. After the timeout, Apex gets a CalloutException: Read timed out.",
+   "end": 93.75,
+   "max_seconds": 6.25
+  },
+  {
+   "start": 94.0,
+   "text": "Set a timeout you can live with, 120 seconds at most, and show a clear message.",
+   "end": 100.25,
+   "max_seconds": 6.25
+  },
+  {
+   "start": 100.5,
+   "text": "What if the user has no badge?",
+   "end": 102.75,
+   "max_seconds": 2.25
+  },
+  {
+   "start": 103.0,
+   "text": "Without the Permission Set, Salesforce can't use the credential, and the call never leaves.",
+   "end": 108.75,
+   "max_seconds": 5.75
+  },
+  {
+   "start": 109.0,
+   "text": "The fix: assign the Permission Set that grants the External Credential principal.",
+   "end": 114.25,
+   "max_seconds": 5.25
+  },
+  {
+   "start": 114.5,
+   "text": "Handle every outcome: found, not found, server errors, and timeouts.",
+   "end": 119.25,
+   "max_seconds": 4.75
+  },
+  {
+   "start": 119.5,
+   "text": "Limits: 100 callouts per transaction, and no callout after uncommitted DML.",
+   "end": 124.25,
+   "max_seconds": 4.75
+  },
+  {
+   "start": 124.5,
+   "text": "Here it is for real, in our Salesforce org.",
+   "end": 127.25,
+   "max_seconds": 2.75
+  },
+  {
+   "start": 127.5,
+   "text": "The rep types 90210, clicks Look up, and waits.",
+   "end": 131.25,
+   "max_seconds": 3.75
+  },
+  {
+   "start": 131.5,
+   "text": "Beverly Hills, California comes back. One click saves it as the billing address.",
+   "end": 138.25,
+   "max_seconds": 6.75
+  },
+  {
+   "start": 138.5,
+   "text": "You ask. You wait. You get an answer. That's Request and Reply.",
+   "end": 144.75,
+   "max_seconds": 6.25
+  },
+  {
+   "start": 145.0,
+   "text": "Next up: Remote Call-In.",
+   "end": 148.35,
+   "max_seconds": 3.35
+  }
+ ]
+}

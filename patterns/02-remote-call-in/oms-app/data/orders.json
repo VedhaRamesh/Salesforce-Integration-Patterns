@@ -1,0 +1,72 @@
+[
+ {
+  "id": 1,
+  "orderNumber": "ORD-2001",
+  "customerExternalId": "OMS-C-310",
+  "customerName": "Chai Point Koramangala",
+  "amount": 1840.0,
+  "status": "Shipped",
+  "orderDate": "2026-12-08",
+  "sync": {
+   "status": 200,
+   "ms": 808,
+   "at": "14:30:14",
+   "created": false
+  },
+  "sfId": "a00gK00001b5DV4QAM"
+ },
+ {
+  "id": 2,
+  "orderNumber": "ORD-3001",
+  "customerExternalId": "OMS-C-500",
+  "customerName": "Leaf & Ladle, Indiranagar",
+  "amount": 2400.0,
+  "status": "New",
+  "orderDate": "2026-12-08",
+  "sync": {
+   "status": 200,
+   "ms": 659,
+   "at": "14:30:30",
+   "created": false
+  },
+  "sfId": "a00gK00001b6DZRQA2"
+ },
+ {
+  "id": 3,
+  "orderNumber": "ORD-3002",
+  "customerExternalId": "OMS-C-501",
+  "customerName": "Brew Room, HSR Layout",
+  "amount": 960.0,
+  "status": "Paid",
+  "orderDate": "2026-12-08",
+  "sync": {
+   "status": 200,
+   "ms": 670,
+   "at": "14:30:27",
+   "created": false
+  },
+  "sfId": "a00gK00001b6DeHQAU"
+ },
+ {
+  "id": 4,
+  "orderNumber": "",
+  "customerExternalId": "",
+  "customerName": "No Id Ltd",
+  "amount": -10.0,
+  "status": "Lost",
+  "orderDate": "2026-12-08",
+  "note": "Draft with bad data, to see a 400",
+  "sync": {
+   "status": 400,
+   "ms": 445,
+   "at": "14:30:23",
+   "error": "The order has 4 problem(s).",
+   "details": [
+    "orderNumber is required.",
+    "customer.externalId is required.",
+    "amount is required and must be 0 or more.",
+    "status must be one of: New, Paid, Shipped, Cancelled."
+   ]
+  }
+ }
+]

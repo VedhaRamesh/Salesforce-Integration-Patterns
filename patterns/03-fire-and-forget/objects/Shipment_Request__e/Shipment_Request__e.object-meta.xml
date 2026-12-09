@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>Pattern 3: Fire and Forget. Salesforce publishes one of these when a Customer Order becomes Paid. The warehouse subscribes and ships. Salesforce does not wait for an answer.</description>
+    <eventType>HighVolume</eventType>
+    <label>Shipment Request</label>
+    <pluralLabel>Shipment Requests</pluralLabel>
+    <publishBehavior>PublishAfterCommit</publishBehavior>
+</CustomObject>

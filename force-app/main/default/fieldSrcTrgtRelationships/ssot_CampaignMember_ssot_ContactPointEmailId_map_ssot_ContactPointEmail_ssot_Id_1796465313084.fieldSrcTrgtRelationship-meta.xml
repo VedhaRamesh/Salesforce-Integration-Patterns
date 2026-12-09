@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FieldSrcTrgtRelationship xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <definitionCreationType>Standard</definitionCreationType>
+    <lookupFieldName>ssot__CampaignMember__dlm.rel_1796465313084_end__c</lookupFieldName>
+    <masterLabel>ssot_CampaignMember_ssot_ContactPointEmailId_map_ssot_ContactPointEmail_ssot_Id_1796465313084</masterLabel>
+    <owner>DataCloud</owner>
+    <relationshipCardinality>ManyToOne</relationshipCardinality>
+    <sourceFieldName>ssot__CampaignMember__dlm.ssot__ContactPointEmailId__c</sourceFieldName>
+    <targetEntity xsi:nil="true"/>
+    <targetFieldName>ssot__ContactPointEmail__dlm.ssot__Id__c</targetFieldName>
+</FieldSrcTrgtRelationship>

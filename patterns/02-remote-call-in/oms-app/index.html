@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChaiLeaf OMS</title>
+<style>
+/* A small, believable Order Management System: the external system in Pattern 2 */
+:root{--g:#1f6b4a;--g2:#e5f3ec;--ink:#14262b;--soft:#5d6f74;--line:#dde5e2;--bg:#eef2f0;--ok:#12865a;--bad:#c81e3a;--amb:#b26b00;--blue:#0b5cab}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:20px;background:var(--g);color:#fff;padding:14px 28px}
+header b{font-size:20px}
+header nav{display:flex;gap:18px;opacity:.85}
+header nav span:first-child{text-decoration:underline;text-underline-offset:5px;opacity:1}
+.conn{margin-left:auto;display:flex;align-items:center;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;background:rgba(255,255,255,.16)}
+.dot{width:9px;height:9px;border-radius:50%;background:#f5b84a}
+.dot.on{background:#5ee0a4}
+main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:22px;padding:22px 28px;max-width:1500px;margin:0 auto}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:#fff;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.1);padding:18px 20px}
+.card+.card{margin-top:22px}
+h2{font-size:18px;margin:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.sub{color:var(--soft);font-size:13px;margin:2px 0 0}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--soft);font-weight:700;letter-spacing:.03em}
+td small{display:block;color:var(--soft);font-size:12px}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:13px}
+.num{text-align:right;white-space:nowrap}
+.st{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;background:#eceef1;color:#5a6070}
+.st.New{background:#e6effc;color:#073c73}.st.Paid{background:#fff1cf;color:#7a5200}.st.Shipped{background:#dbe8fb;color:#073c73}.st.Cancelled{background:#eceef1;color:#5a6070}
+.sb{display:inline-block;border-radius:6px;padding:3px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+.sb.ok{background:#e5f5ee;color:#0b5a3c}.sb.err{background:#fdecef;color:#a3142d}.sb.na{background:#eceef1;color:#5a6070}
+.acts{display:flex;gap:6px}
+td.mono{white-space:nowrap}
+.acts button{white-space:nowrap}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 12px;font-size:13px;font-weight:600;min-height:36px}
+button:hover{border-color:#9fb3ad}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button.pri{background:var(--g);border-color:var(--g);color:#fff}
+button.warn{border-color:#e7c27a;background:#fff8e8}
+button.dang{border-color:#f0b3bd;background:#fff3f5}
+button:disabled{opacity:.55;cursor:wait}
+.err{color:var(--bad);font-size:12px;margin-top:4px}
+.err li{margin-left:-14px}
+form{display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+form.on{display:grid}
+@media(max-width:700px){form{grid-template-columns:minmax(0,1fr)}}
+label{display:grid;gap:4px;font-size:12px;font-weight:700;color:var(--soft)}
+input,select{font:inherit;font-size:15px;border:1px solid #c5d0cc;border-radius:8px;padding:8px 10px;color:var(--ink);background:#fff;min-height:40px}
+.fa{grid-column:1/-1;display:flex;gap:8px;align-items:center}
+.fa span{color:var(--soft);font-size:13px}
+.try{display:grid;gap:8px}
+.try button{text-align:left;padding:10px 12px}
+.try button small{display:block;font-weight:400;color:var(--soft)}
+#log{display:grid;gap:8px;max-height:640px;overflow:auto}
+.le{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
+.le summary{cursor:pointer;display:grid;grid-template-columns:auto 44px minmax(0,1fr) auto;gap:8px;align-items:center;list-style:none}
+.le summary::-webkit-details-marker{display:none}
+.code{display:inline-block;text-align:center;border-radius:5px;color:#fff;font-weight:700;font-size:12px;padding:1px 0;background:var(--ok)}
+.code.r{background:var(--bad)}.code.a{background:var(--amb)}.code.n{background:#8c919c}
+.le .t{color:var(--soft);font-size:12px}
+.le .p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.le .note{grid-column:1/-1;color:var(--soft);font-size:12px}
+pre{background:#0f1a1e;color:#dfe9ea;border-radius:8px;padding:10px;overflow:auto;font-size:12px;margin:8px 0 0;max-height:260px}
+.empty{color:var(--soft);font-size:13px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14262b;color:#fff;padding:10px 18px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+#toast.on{opacity:1}
+a{color:var(--blue)}
+</style>
+</head>
+<body>
+<header>
+ <b>ChaiLeaf Supply</b>
+ <nav><span>Orders</span><span>Customers</span><span>Integrations</span></nav>
+ <div class="conn"><span class="pill" id="conn"><span class="dot"></span>Salesforce: not connected</span><button id="login" style="min-height:32px">Check login</button></div>
+</header>
+<main>
+ <section>
+  <div class="card">
+   <div class="top"><div><h2>Orders</h2><p class="sub">This list lives in the OMS. &ldquo;Send to Salesforce&rdquo; pushes one order through the Apex REST API.</p></div><button class="pri" id="new">New order</button></div>
+   <div style="overflow-x:auto"><table>
+    <thead><tr><th>ORDER</th><th>CUSTOMER</th><th class="num">AMOUNT</th><th>STATUS</th><th>SALESFORCE</th><th>ACTIONS</th></tr></thead>
+    <tbody id="rows"></tbody>
+   </table></div>
+   <form id="form" autocomplete="off">
+    <input type="hidden" name="id">
+    <label>Order number<input name="orderNumber" placeholder="ORD-3003"></label>
+    <label>Customer name<input name="customerName" placeholder="Kettle House, JP Nagar"></label>
+    <label>Customer ID (External ID)<input name="customerExternalId" placeholder="OMS-C-502"></label>
+    <label>Amount (&#8377;)<input name="amount" type="number" step="0.01" placeholder="720"></label>
+    <label>Status<select name="status"><option>New</option><option>Paid</option><option>Shipped</option><option>Cancelled</option><option value="Lost">Lost (invalid, to test a 400)</option></select></label>
+    <label>Order date<input name="orderDate" type="date"></label>
+    <div class="fa"><button class="pri" type="submit">Save in OMS</button><button type="button" id="cancel">Cancel</button><span>Saving only changes the OMS. Send it to update Salesforce.</span></div>
+   </form>
+  </div>
+ </section>
+ <aside>
+  <div class="card">
+   <h2>Try a failure</h2>
+   <p class="sub">Each one makes a real call to your org.</p>
+   <div class="try" style="margin-top:12px">
+    <button class="warn" id="expire">Simulate an expired token<small>The next call gets 401. The OMS gets a new token and retries once.</small></button>
+    <button class="dang" id="notoken">Call with no token<small>Salesforce answers 401 before any Apex runs.</small></button>
+    <button id="reset">Reset demo data<small>Restores the 4 sample orders in the OMS (Salesforce is untouched).</small></button>
+   </div>
+  </div>
+  <div class="card">
+   <div class="top"><h2>Integration log</h2><span class="sub">newest first &middot; click a line</span></div>
+   <div id="log"></div>
+  </div>
+ </aside>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inr = n => n === null || n === undefined || n === "" || isNaN(n) ? "&ndash;" : "&#8377;" + Number(n).toLocaleString("en-IN", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+let S = {orders: [], log: [], connected: false, lightning: ""};
+
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 3200); }
+async function api(path, body) {
+ const r = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+ return r.json();
+}
+async function refresh() { S = await api("/api/state"); render(); }
+
+function syncCell(o) {
+ const s = o.sync;
+ if (!s) return '<span class="sb na">Not sent</span>';
+ if (s.status === 200 || s.status === 201) {
+  const link = o.sfId && S.lightning ? ` <a href="${esc(S.lightning)}/lightning/r/Customer_Order__c/${esc(o.sfId)}/view" target="_blank" rel="noopener">Open</a>` : "";
+  return `<span class="sb ok">Synced &middot; ${s.status} ${s.status === 201 ? "Created" : "Updated"}</span>${link}<small>${esc(s.at)} &middot; ${s.ms} ms</small>`;
+ }
+ const det = Array.isArray(s.details) && s.details.length ? `<ul class="err">${s.details.map(d => `<li>${esc(d)}</li>`).join("")}</ul>` : "";
+ return `<span class="sb err">Error &middot; ${s.status || "network"}</span><div class="err">${esc(s.error || "")}</div>${det}`;
+}
+
+function render() {
+ const c = $("#conn");
+ c.innerHTML = `<span class="dot${S.connected ? " on" : ""}"></span>Salesforce: ${S.connected ? "connected" : "not connected"} &middot; ${esc(S.org)}`;
+ $("#rows").innerHTML = S.orders.length ? S.orders.map(o => `<tr>
+  <td class="mono">${o.orderNumber ? esc(o.orderNumber) : "<em>(blank)</em>"}</td>
+  <td>${esc(o.customerName) || "<em>(blank)</em>"}<small class="mono">${o.customerExternalId ? esc(o.customerExternalId) : "no customer ID"}</small></td>
+  <td class="num">${inr(o.amount)}</td>
+  <td><span class="st ${esc(o.status)}">${esc(o.status) || "&ndash;"}</span></td>
+  <td>${syncCell(o)}</td>
+  <td><div class="acts"><button class="pri" data-a="sync" data-id="${o.id}">Send to Salesforce</button><button data-a="readback" data-id="${o.id}">Read back</button><button data-a="edit" data-id="${o.id}">Edit</button><button data-a="delete" data-id="${o.id}" aria-label="Delete order">&times;</button></div></td>
+ </tr>`).join("") : '<tr><td colspan="6" class="empty">No orders. Click New order.</td></tr>';
+ const L = [...S.log].reverse();
+ $("#log").innerHTML = L.length ? L.map(e => {
+  const cls = e.status === null || e.status === undefined ? "n" : e.status >= 200 && e.status < 300 ? "" : e.status === 400 || e.status === 409 ? "a" : "r";
+  const code = e.kind === "demo" ? "demo" : (e.status || "ERR");
+  const body = e.kind === "demo" ? "" : `<pre>${esc(e.method)} ${esc(e.path)}\n\nRequest:\n${esc(JSON.stringify(e.request, null, 2) ?? "(none)")}\n\nResponse (${esc(e.status)}):\n${esc(JSON.stringify(e.response, null, 2))}</pre>`;
+  return `<details class="le"><summary><span class="t">${esc(e.at)}</span><span class="code ${cls}">${esc(code)}</span><span class="p mono">${esc(e.method)} ${esc(e.path)}</span><span class="t">${e.ms ? e.ms + " ms" : ""}</span>${e.note ? `<span class="note">${esc(e.note)}</span>` : ""}</summary>${body}</details>`;
+ }).join("") : '<p class="empty">No calls yet. Send an order to Salesforce.</p>';
+}
+
+function openForm(o) {
+ const f = $("#form"); f.reset(); f.classList.add("on");
+ for (const [k, v] of Object.entries(o || {orderDate: new Date().toLocaleDateString("en-CA")})) if (f.elements[k]) f.elements[k].value = v ?? "";
+ f.elements.orderNumber.focus();
+}
+
+$("#new").onclick = () => openForm(null);
+$("#cancel").onclick = () => $("#form").classList.remove("on");
+$("#form").onsubmit = async e => {
+ e.preventDefault();
+ const f = e.target, o = Object.fromEntries(new FormData(f));
+ o.id = o.id ? Number(o.id) : undefined;
+ await api("/api/orders", o);
+ f.classList.remove("on"); toast("Saved in the OMS. Send it to update Salesforce."); refresh();
+};
+$("#rows").onclick = async e => {
+ const b = e.target.closest("button"); if (!b) return;
+ const id = Number(b.dataset.id), o = S.orders.find(x => x.id === id);
+ if (b.dataset.a === "edit") return openForm(o);
+ if (b.dataset.a === "delete") { await api(`/api/orders/${id}/delete`, {}); toast("Removed from the OMS only. Salesforce keeps its record."); return refresh(); }
+ b.disabled = true; const old = b.textContent; b.textContent = b.dataset.a === "sync" ? "Sending..." : "Reading...";
+ const r = await api(`/api/orders/${id}/${b.dataset.a}`, {});
+ if (b.dataset.a === "sync") toast(r.status === 201 ? "201 Created in Salesforce" : r.status === 200 ? "200 Updated: same record, no duplicate" : `Salesforce said ${r.status}: ${(r.response && (r.response.message || r.response[0]?.message)) || "see the log"}`);
+ else toast(r.status === 200 ? `Salesforce has ${r.response.orderNumber}: ${r.response.status}, ₹${r.response.amount}` : `Read back: ${r.status} ${(r.response && r.response.message) || ""}`);
+ b.textContent = old; b.disabled = false; refresh();
+};
+$("#login").onclick = async () => { const r = await api("/api/login", {}); toast(r.ok ? "Logged in: token received (kept on the server)" : "Login failed: see the log"); refresh(); };
+$("#expire").onclick = async () => { await api("/api/expire-token", {}); toast("Token expired. Now send any order."); refresh(); };
+$("#notoken").onclick = async () => { const r = await api("/api/no-token", {}); toast(`No token: ${r.status} ${(r.response && r.response[0]?.errorCode) || ""}`); refresh(); };
+$("#reset").onclick = async () => { await api("/api/reset", {}); toast("Demo data restored in the OMS."); refresh(); };
+refresh();
+}
+</script>
+</body>
+</html>

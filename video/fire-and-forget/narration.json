@@ -1,0 +1,188 @@
+{
+ "video": "fire-and-forget.mp4",
+ "duration": 150,
+ "voice": "ElevenLabs, Indian English (to be chosen)",
+ "note": "Each line must be spoken within max_seconds. Render one clip per line, place it at start.",
+ "lines": [
+  {
+   "start": 0.5,
+   "text": "An order is marked Paid in Salesforce. Now the warehouse has to ship it.",
+   "end": 4.5,
+   "max_seconds": 3.7
+  },
+  {
+   "start": 4.5,
+   "text": "Today, someone emails the warehouse, and hopes the email gets read.",
+   "end": 10.0,
+   "max_seconds": 5.2
+  },
+  {
+   "start": 10.0,
+   "text": "Emails get forgotten, or arrive hours late. And if Salesforce called the warehouse and waited, every save would hang.",
+   "end": 18.5,
+   "max_seconds": 8.2
+  },
+  {
+   "start": 18.5,
+   "text": "The fix is Fire and Forget. Salesforce sends a message, and gets on with its work.",
+   "end": 24.5,
+   "max_seconds": 5.7
+  },
+  {
+   "start": 24.5,
+   "text": "Follow ticket 177. A customer pays: the order is saved as Paid.",
+   "end": 28.0,
+   "max_seconds": 3.2
+  },
+  {
+   "start": 28.0,
+   "text": "The trigger publishes a Shipment Request event. It waits until the save commits.",
+   "end": 31.5,
+   "max_seconds": 3.2
+  },
+  {
+   "start": 31.5,
+   "text": "Commit. The ticket goes on the rail, the event bus, with a number: its Replay ID.",
+   "end": 35.0,
+   "max_seconds": 3.2
+  },
+  {
+   "start": 35.0,
+   "text": "The cashier is already serving the next customer. The user sees Saved. Nobody waits.",
+   "end": 38.2,
+   "max_seconds": 2.9
+  },
+  {
+   "start": 38.2,
+   "text": "The cook takes the ticket. The warehouse is subscribed, so the event arrives in about a second.",
+   "end": 41.6,
+   "max_seconds": 3.1
+  },
+  {
+   "start": 41.6,
+   "text": "And the cook notes the number: the warehouse saves the Replay ID and the event's ID.",
+   "end": 44.6,
+   "max_seconds": 2.7
+  },
+  {
+   "start": 44.6,
+   "text": "Under the floor, the real pieces: the order, an Apex trigger, the event bus, the warehouse app, and its saved state.",
+   "end": 52.4,
+   "max_seconds": 7.5
+  },
+  {
+   "start": 52.4,
+   "text": "The trigger calls EventBus.publish, once for the whole batch. Success means accepted, not received.",
+   "end": 60.4,
+   "max_seconds": 7.7
+  },
+  {
+   "start": 60.4,
+   "text": "The warehouse connects out to Salesforce and subscribes. ORD-3001 lands a second after it's saved.",
+   "end": 68.6,
+   "max_seconds": 7.9
+  },
+  {
+   "start": 68.6,
+   "text": "No reply comes back. When the parcel ships, the warehouse calls Salesforce itself. That's Remote Call-In.",
+   "end": 74.5,
+   "max_seconds": 5.6
+  },
+  {
+   "start": 74.5,
+   "text": "Rewind. What if the warehouse is offline?",
+   "end": 77.5,
+   "max_seconds": 2.7
+  },
+  {
+   "start": 77.5,
+   "text": "Salesforce keeps saving orders. The events wait on the bus, for up to 72 hours.",
+   "end": 82.0,
+   "max_seconds": 4.2
+  },
+  {
+   "start": 82.0,
+   "text": "Back online, the warehouse subscribes from its last Replay ID, and catches up, in order.",
+   "end": 86.5,
+   "max_seconds": 4.2
+  },
+  {
+   "start": 86.5,
+   "text": "Rewind. What if the save is rolled back?",
+   "end": 89.5,
+   "max_seconds": 2.7
+  },
+  {
+   "start": 89.5,
+   "text": "With Publish After Commit, the event is thrown away. No ghost shipment.",
+   "end": 93.5,
+   "max_seconds": 3.7
+  },
+  {
+   "start": 93.5,
+   "text": "Publish Immediately would send it anyway. Keep that for logs and audits.",
+   "end": 98.5,
+   "max_seconds": 4.7
+  },
+  {
+   "start": 98.5,
+   "text": "Rewind. What if the same ticket arrives twice?",
+   "end": 101.5,
+   "max_seconds": 2.7
+  },
+  {
+   "start": 101.5,
+   "text": "Delivery is at least once. So the warehouse checks the event's ID,",
+   "end": 105.5,
+   "max_seconds": 3.7
+  },
+  {
+   "start": 105.5,
+   "text": "finds it in the notebook, and ignores the repeat.",
+   "end": 112.5,
+   "max_seconds": 6.7
+  },
+  {
+   "start": 112.5,
+   "text": "Pick the tool by the receiver. Can it subscribe? Use a Platform Event.",
+   "end": 117.0,
+   "max_seconds": 4.2
+  },
+  {
+   "start": 117.0,
+   "text": "Every receiver saves its Replay ID, ignores repeats, and calls back when Salesforce must know.",
+   "end": 122.5,
+   "max_seconds": 5.2
+  },
+  {
+   "start": 122.5,
+   "text": "Here it is for real, against our Salesforce org.",
+   "end": 125.5,
+   "max_seconds": 2.7
+  },
+  {
+   "start": 125.5,
+   "text": "ORD-3001 arrived live. Two more caught up after the warehouse was offline.",
+   "end": 131.0,
+   "max_seconds": 5.2
+  },
+  {
+   "start": 131.0,
+   "text": "And when the parcel shipped, the warehouse called back. Status: Shipped.",
+   "end": 136.5,
+   "max_seconds": 5.2
+  },
+  {
+   "start": 136.5,
+   "text": "Publish after commit, replay what you missed, ignore repeats. That's Fire and Forget.",
+   "end": 144.0,
+   "max_seconds": 7.2
+  },
+  {
+   "start": 144.0,
+   "text": "Next up: event-driven updates.",
+   "end": 148.6,
+   "max_seconds": 4.3
+  }
+ ]
+}

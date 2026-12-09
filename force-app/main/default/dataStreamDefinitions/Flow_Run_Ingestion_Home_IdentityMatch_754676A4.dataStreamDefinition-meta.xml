@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DataStreamDefinition xmlns="http://soap.sforce.com/2006/04/metadata">
+    <areHeadersIncludedInFile>false</areHeadersIncludedInFile>
+    <bulkIngest>false</bulkIngest>
+    <creationType>Custom</creationType>
+    <dataConnector>Flow_Run_Ingestion_Home_f1dcdecc_0bd5_4521_bd43_a2605badf311</dataConnector>
+    <dataConnectorType>IngestApi</dataConnectorType>
+    <dataExtractMethods>FULL_REFRESH</dataExtractMethods>
+    <dataPlatformDataSetItemName>INGESTAPI</dataPlatformDataSetItemName>
+    <dataSource>Flow_Run_Ingestion_Home_f1dcdecc_0bd5_4521_bd43_a2605badf311</dataSource>
+    <isLimitedToNewFiles>false</isLimitedToNewFiles>
+    <isMissingFileFailure>false</isMissingFileFailure>
+    <masterLabel>Flow_Run_Ingestion_Home-IdentityMatch</masterLabel>
+    <mktDataLakeObject>Flow_Run_Ingestion_Home_Identit_754676A4__dll</mktDataLakeObject>
+    <mktDataTranObject>Flow_Run_Ingestion_Home_Identit_754676A4</mktDataTranObject>
+</DataStreamDefinition>

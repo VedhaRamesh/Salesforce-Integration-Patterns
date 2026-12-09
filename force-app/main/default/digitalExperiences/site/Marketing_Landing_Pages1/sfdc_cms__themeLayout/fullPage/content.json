@@ -1,0 +1,13 @@
+{
+  "type" : "sfdc_cms__themeLayout",
+  "title" : "Full Page",
+  "contentBody" : {
+    "component" : {
+      "attributes" : { },
+      "definition" : "experience_marketing_landing:fullPage",
+      "id" : "60d26fd0-18dd-4b7b-a945-9886a5fdb18c",
+      "type" : "component"
+    }
+  },
+  "urlName" : "full-page"
+}

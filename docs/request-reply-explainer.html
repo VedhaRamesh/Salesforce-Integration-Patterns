@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Request and Reply Explained</title>
+<meta name="claude:search" content="An interactive two-minute animated explainer of the Salesforce Request and Reply integration pattern, opening with an overview of integration and the six patterns, told through a restaurant analogy, and ending with a demo of the real lookup running in a Salesforce org with screenshots: customer, waiter, kitchen door badge and kitchen. Play it with captions and an Indian English voiceover, jump between chapters, click each station for code, switch to timeout or missing-permission failure modes, and finish with a short quiz. Like an animated training video for junior Salesforce developers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: friendly, clear, a training video for a junior developer
+   IDEA a restaurant service running in parallel with the real Salesforce callout, like a split-screen training film
+   PICTURE a 16:9 stage: restaurant lane on top, Salesforce lane below, a waiter and a request travelling in step
+   COLOUR white page, warm orange restaurant lane, Salesforce blue lane, green for success, red for failure
+   TYPE Outfit for titles, Inter for text, JetBrains Mono for code
+   LAYOUT laptop: player left, station notes right; phone: title, player, controls, notes, quiz */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1218);--ink:light-dark(#15171c,#eceef3);--soft:light-dark(#5a6070,#a7adbb);--line:light-dark(#dfe3ea,#2a303c);--panel:light-dark(#f5f7fa,#171b23);--blue:#0b5cab;--org:#e2700b;--ok:#12865a;--bad:#c81e3a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,46px)}
+h2{font-size:clamp(24px,3vw,32px)}
+h3{font-size:19px}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--soft);max-width:68ch;margin:10px 0 0}
+.grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:24px;margin-top:22px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;aspect-ratio:16/9;container-type:inline-size;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hot{position:absolute;border:2px dashed transparent;border-radius:12px;background:none;cursor:pointer;padding:0}
+.hot:hover,.hot:focus-visible{border-color:#0b5cab;background:rgba(11,92,171,.06);outline:none}
+.ov{position:absolute;inset:0;display:grid;place-items:center;padding:3cqw;pointer-events:none;opacity:0;transition:opacity .35s;background:rgba(12,16,24,.62)}
+.ov.on{opacity:1}
+.card{background:#fff;color:#15171c;border-radius:12px;padding:clamp(8px,2.6cqw,22px) clamp(12px,3.4cqw,28px);box-shadow:0 6px 30px rgba(0,0,0,.25);max-width:min(92%,560px);max-height:100%;overflow:auto;font-size:clamp(12px,2.3cqw,17px);line-height:1.4}
+.card h3{font-size:clamp(15px,3.8cqw,30px);margin-bottom:clamp(4px,1cqw,10px)}
+.card ul{margin:0;padding-left:1.1em}
+.card li+li{margin-top:clamp(0px,.6cqw,6px)}
+.ov.end.on{pointer-events:auto}
+.cap{min-height:3.4em;margin:12px 0 0;font-size:clamp(16px,1.9vw,19px);font-weight:600;line-height:1.4}
+.cap small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+button{font:inherit;color:inherit}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600}
+.btn:focus-visible,.seg button:focus-visible,.chap button:focus-visible,.opt:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff;min-width:96px}
+.time{font-variant-numeric:tabular-nums;color:var(--soft);white-space:nowrap}
+input[type=range]{flex:1 1 200px;accent-color:var(--blue);height:44px}
+.chap{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chap button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:none;cursor:pointer;font-size:14px}
+.chap button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cases{margin-bottom:14px}
+.cases h2{font-size:20px;margin-bottom:8px}
+.cases h2 span{font-family:Inter,sans-serif;font-weight:400;font-size:15px;color:var(--soft);letter-spacing:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+.cards button{--c:var(--ok);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:12px;text-align:left;min-height:64px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
+.cards button[data-m=timeout]{--c:#d97706}.cards button[data-m=nobadge]{--c:var(--bad)}
+.cards button:hover{border-color:var(--c);transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.cards button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.cards button[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--bg))}
+.cards .dot{width:14px;height:14px;border-radius:50%;background:var(--c)}
+.cards b{display:block;font-size:16px}
+.cards small{display:block;color:var(--soft);font-size:14px}
+.cards .go{font-size:13px;font-weight:600;color:#fff;background:var(--c);border-radius:999px;padding:4px 10px;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.cards button{transition:none}.cards button:hover{transform:none}}
+.lbl{font-size:14px;color:var(--soft)}
+.side{background:var(--panel);border-radius:14px;padding:20px;border:1px solid var(--line)}
+.side p{margin:8px 0}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;margin-right:6px}
+.t-r{background:#fde6d2;color:#8a3d00}.t-s{background:#dbe8fb;color:#073c73}
+pre{overflow-x:auto;background:#0f1520;color:#e3e9f3;border-radius:10px;padding:12px;font:13px/1.5 "JetBrains Mono",ui-monospace,monospace;margin:10px 0 0}
+.stations{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.stations button{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px}
+.stations button.on{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--soft);font-size:14px}
+.scroll{overflow-x:auto}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin-top:18px}
+.q{border:1px solid var(--line);border-radius:14px;padding:18px}
+.q p{margin:0 0 10px;font-weight:600}
+.opt{display:block;width:100%;text-align:left;min-height:44px;padding:10px 12px;margin-top:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.fb{min-height:4.7em;margin-top:8px;font-size:15px;color:var(--soft)}
+.score{font-weight:600;margin-top:14px}
+details{margin-top:18px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.note{font-size:14px;color:var(--soft)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0}.stack td::before{content:attr(data-l);color:var(--soft);flex:none;width:7em}}
+.sc{position:absolute;inset:0;background:#fff;color:#15171c;opacity:0;pointer-events:none;transition:opacity .4s;display:grid;place-items:center;padding:3.5cqw 4cqw;font-size:clamp(12px,2.1cqw,18px);line-height:1.35;overflow:hidden}
+.sc.on{opacity:1;pointer-events:auto}
+.sc h3{font-family:Outfit,Inter,sans-serif;font-size:clamp(16px,4cqw,36px);line-height:1.05;margin:0 0 1.6cqw}
+.sc .in{width:100%;max-width:880px}
+.sc.title{background:#0b5cab;color:#fff;text-align:center}
+.sc.title .big{font-family:Outfit,Inter,sans-serif;font-weight:700;font-size:clamp(26px,8cqw,72px);line-height:1;letter-spacing:-.02em;margin:1.2cqw 0}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:2cqw;align-items:center}
+.sys{border-radius:12px;padding:2.4cqw;text-align:center;font-weight:600;color:#fff}
+.sys small{display:block;font-weight:400;opacity:.85;margin-top:.6cqw}
+.arr{border-radius:8px;padding:1.2cqw 1.6cqw;margin:1cqw 0;font-weight:600;border:2px solid #c9ced8;color:#5a6070}
+.arr.hi{border-color:#e2700b;background:#fff3e8;color:#8a3d00}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6cqw}
+.tile{border:2px solid #dfe3ea;border-radius:10px;padding:1.4cqw 1.6cqw;color:#5a6070}
+.tile b{display:block;color:#15171c}
+.tile.hi{border-color:#0b5cab;background:#eaf2ff;color:#073c73}
+.ba{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.4cqw}
+.ba>div{border-radius:12px;padding:2cqw}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92em;overflow-wrap:anywhere}
+.learn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1cqw 3cqw;margin:0;padding-left:1.2em}
+.rows{display:grid;gap:1.2cqw}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:2cqw;border-bottom:1px solid #dfe3ea;padding-bottom:1cqw;opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s}
+.row.show{opacity:1;transform:none}
+.row span{color:#5a6070;font-weight:600}
+.row small{display:block;color:#5a6070}
+.live{display:inline-block;background:#12865a;color:#fff;border-radius:6px;padding:.2em .6em;font-size:.8em;font-weight:600;vertical-align:middle;margin-left:.5em}
+.sc.shot{place-items:start stretch;padding:0;background:#f3f3f3}
+.shotwrap{position:relative;width:100%;aspect-ratio:980/500;overflow:hidden}
+.shotwrap img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hl{position:absolute;border:3px solid #e2700b;border-radius:8px;box-shadow:0 0 0 9999px rgba(12,16,24,.28);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{border-color:#ffb067}}
+.strip{position:absolute;left:0;right:0;bottom:0;height:calc(100% - 100cqw*500/980);display:flex;align-items:center;gap:1.4cqw;padding:0 2cqw;background:#15171c;color:#fff;font-size:clamp(12px,1.9cqw,16px)}
+.strip b{color:#7fd6a8;flex:none}
+#shotLbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@container (max-width:560px){.sys small,.row small{display:none}.sys{padding:1.6cqw}.arr{padding:.8cqw 1.2cqw;margin:.8cqw 0}.tile{padding:1cqw 1.2cqw}.ba>div{padding:1.6cqw}.sc h3{margin-bottom:1cqw}.strip b{display:none}.row{grid-template-columns:5.5em minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.ov,.sc,.row{transition:none}.hl{animation:none}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:0">
+ <div class="wrap">
+  <h1>Request and Reply, in 2 minutes</h1>
+  <p class="lede">Salesforce asks another system a question and waits for the answer. An overview first, then the pattern as a restaurant order, then the real thing running in your org. During the restaurant part, click any station to see the Salesforce piece behind it.</p>
+ </div>
+</header>
+
+<main class="band">
+ <div class="wrap grid">
+  <section aria-label="Explainer player">
+   <div class="cases">
+    <h2>What happens if&hellip; <span>Pick a case and the video replays it</span></h2>
+    <div class="cards" id="mode" role="group" aria-label="Choose a case to replay">
+     <button data-m="normal" aria-pressed="true"><i class="dot"></i><span><b>All works</b><small>The normal flow</small></span><span class="go">Play</span></button>
+     <button data-m="timeout" aria-pressed="false"><i class="dot"></i><span><b>Kitchen too slow</b><small>The callout times out</small></span><span class="go">Play</span></button>
+     <button data-m="nobadge" aria-pressed="false"><i class="dot"></i><span><b>No badge</b><small>Missing permission set</small></span><span class="go">Play</span></button>
+    </div>
+   </div>
+   <div class="stage" id="stage">
+    <svg viewBox="0 0 960 540" aria-hidden="true" font-family="Inter,sans-serif">
+     <rect width="960" height="262" fill="#fff3e8"/>
+     <rect y="278" width="960" height="262" fill="#eaf2ff"/>
+     <text x="24" y="38" font-size="22" font-weight="700" fill="#b85500">In the restaurant</text>
+     <text x="24" y="314" font-size="22" font-weight="700" fill="#0b5cab">In Salesforce</text>
+     <path d="M0 270H960" stroke="#c9ced8" stroke-dasharray="6 8"/>
+     <!-- glows -->
+     <rect id="gt-cust" x="66" y="96" width="190" height="156" rx="16" fill="none" stroke="#e2700b" stroke-width="4" opacity="0"/>
+     <rect id="gt-gate" x="500" y="44" width="136" height="196" rx="16" fill="none" stroke="#e2700b" stroke-width="4" opacity="0"/>
+     <rect id="gt-api" x="696" y="62" width="240" height="186" rx="16" fill="none" stroke="#e2700b" stroke-width="4" opacity="0"/>
+     <rect id="gb-cust" x="62" y="330" width="186" height="140" rx="16" fill="none" stroke="#0b5cab" stroke-width="4" opacity="0"/>
+     <rect id="gb-apex" x="290" y="350" width="120" height="116" rx="16" fill="none" stroke="#0b5cab" stroke-width="4" opacity="0"/>
+     <rect id="gb-gate" x="482" y="320" width="156" height="152" rx="16" fill="none" stroke="#0b5cab" stroke-width="4" opacity="0"/>
+     <rect id="gb-api" x="750" y="330" width="140" height="142" rx="16" fill="none" stroke="#0b5cab" stroke-width="4" opacity="0"/>
+     <!-- table + customer -->
+     <ellipse cx="160" cy="236" rx="80" ry="7" fill="#000" opacity=".08"/>
+     <circle cx="112" cy="142" r="17" fill="#2d2f36"/>
+     <path d="M90 200q0-38 22-38t22 38z" fill="#3c6e91"/>
+     <rect x="86" y="192" width="148" height="12" rx="3" fill="#8a5a3c"/>
+     <rect x="96" y="204" width="8" height="30" fill="#6e4630"/><rect x="216" y="204" width="8" height="30" fill="#6e4630"/>
+     <ellipse cx="180" cy="190" rx="26" ry="5" fill="#fff" stroke="#d9cfc4"/>
+     <g id="bubble" opacity="0"><rect x="132" y="96" width="112" height="34" rx="10" fill="#fff" stroke="#e2700b" stroke-width="2"/><text id="bubbleT" x="188" y="118" font-size="15" text-anchor="middle" fill="#15171c">90210, please</text></g>
+     <!-- door -->
+     <rect x="514" y="50" width="94" height="24" rx="4" fill="#fff" stroke="#b85500" stroke-width="2"/>
+     <text x="561" y="67" font-size="14" text-anchor="middle" font-weight="600" fill="#b85500">KITCHEN</text>
+     <rect x="518" y="80" width="86" height="154" fill="#5b3e2f"/>
+     <rect id="door" x="522" y="84" width="78" height="150" fill="#a87452"/>
+     <rect x="612" y="138" width="16" height="28" rx="3" fill="#2d2f36"/>
+     <circle id="rdr" cx="620" cy="146" r="5" fill="#8c919c"/>
+     <g id="roster" opacity="0"><rect x="452" y="96" width="54" height="66" rx="4" fill="#fff" stroke="#8c919c"/><path d="M460 110h38M460 122h38M460 134h30M460 146h34" stroke="#8c919c" stroke-width="3"/></g>
+     <!-- kitchen -->
+     <rect x="700" y="70" width="230" height="170" rx="6" fill="#fcd9bd"/>
+     <path d="M700 110h230M700 150h230M745 70v170M790 70v170M835 70v170M880 70v170" stroke="#f3c6a3" stroke-width="2"/>
+     <rect x="748" y="176" width="150" height="58" rx="4" fill="#3a3d45"/>
+     <rect x="772" y="148" width="50" height="30" rx="4" fill="#9aa3b0"/><rect x="832" y="156" width="44" height="22" rx="4" fill="#9aa3b0"/>
+     <g id="steam" opacity="0" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round"><path d="M786 140q-8-12 0-22t0-22"/><path d="M806 140q-8-12 0-22t0-22"/><path d="M852 148q-8-12 0-22t0-22"/></g>
+     <g id="clk" opacity="0"><circle cx="890" cy="104" r="24" fill="#fff" stroke="#c81e3a" stroke-width="4"/><line id="hand" x1="890" y1="104" x2="890" y2="86" stroke="#c81e3a" stroke-width="4" stroke-linecap="round"/></g>
+     <text x="160" y="256" font-size="16" text-anchor="middle" font-weight="600" fill="#6b3a12">Customer</text>
+     <text x="568" y="256" font-size="16" text-anchor="middle" font-weight="600" fill="#6b3a12">Door + badge</text>
+     <text x="815" y="258" font-size="16" text-anchor="middle" font-weight="600" fill="#6b3a12">Kitchen</text>
+     <!-- waiter -->
+     <g id="waiter">
+      <circle cx="0" cy="124" r="15" fill="#2d2f36"/>
+      <rect x="-15" y="141" width="30" height="56" rx="8" fill="#1d1f24"/>
+      <rect x="-10" y="160" width="20" height="36" fill="#fff"/>
+      <rect x="-12" y="197" width="9" height="34" fill="#1d1f24"/><rect x="3" y="197" width="9" height="34" fill="#1d1f24"/>
+      <path d="M13 152l22 0" stroke="#1d1f24" stroke-width="7" stroke-linecap="round"/>
+      <ellipse cx="40" cy="150" rx="20" ry="4" fill="#c4c9d2"/>
+      <g id="note"><rect x="30" y="128" width="22" height="20" fill="#fff" stroke="#8c919c"/><path d="M34 135h14M34 141h10" stroke="#8c919c" stroke-width="2"/></g>
+      <path id="dish" d="M22 148q18-30 36 0z" fill="#d8dde5" stroke="#9aa3b0" stroke-width="2"/>
+      <g id="sad" opacity="0"><circle cx="0" cy="98" r="11" fill="#c81e3a"/><path d="M-5 93l10 10M5 93l-10 10" stroke="#fff" stroke-width="3"/></g>
+     </g>
+     <!-- Salesforce lane -->
+     <rect x="70" y="338" width="170" height="124" rx="10" fill="#fff" stroke="#0b5cab" stroke-width="2"/>
+     <rect x="70" y="338" width="170" height="24" rx="10" fill="#0b5cab"/>
+     <text x="84" y="355" font-size="13" font-weight="600" fill="#fff">zipLookup LWC</text>
+     <rect x="84" y="374" width="142" height="28" rx="5" fill="#fff" stroke="#9aa3b0"/>
+     <text id="lwcIn" x="92" y="393" font-size="15" fill="#15171c"></text>
+     <text id="lwcOut" x="84" y="438" font-size="15" font-weight="600" fill="#12865a"></text>
+     <rect x="298" y="358" width="104" height="80" rx="12" fill="#0b5cab"/>
+     <text x="350" y="406" font-size="28" text-anchor="middle" fill="#fff" font-family="JetBrains Mono,monospace">{ }</text>
+     <text x="350" y="458" font-size="15" text-anchor="middle" font-weight="600" fill="#073c73">Apex service</text>
+     <rect x="490" y="328" width="140" height="30" rx="6" fill="#fff" stroke="#0b5cab" stroke-width="2"/>
+     <text x="560" y="348" font-size="12" text-anchor="middle" fill="#073c73" font-family="JetBrains Mono,monospace">callout:ZipLookup</text>
+     <rect x="518" y="366" width="84" height="76" rx="8" fill="#073c73"/>
+     <path d="M548 398v-10a12 12 0 0 1 24 0v10" stroke="#fff" stroke-width="4" fill="none"/>
+     <rect x="542" y="396" width="36" height="28" rx="4" fill="#fff"/>
+     <circle id="lock" cx="560" cy="410" r="5" fill="#8c919c"/>
+     <text x="560" y="462" font-size="15" text-anchor="middle" font-weight="600" fill="#073c73">Credentials</text>
+     <rect x="762" y="340" width="116" height="28" rx="5" fill="#2d2f36"/><rect x="762" y="372" width="116" height="28" rx="5" fill="#2d2f36"/><rect x="762" y="404" width="116" height="28" rx="5" fill="#2d2f36"/>
+     <circle cx="776" cy="354" r="4" fill="#3ddc97"/><circle cx="776" cy="386" r="4" fill="#3ddc97"/><circle cx="776" cy="418" r="4" fill="#3ddc97"/>
+     <text x="820" y="458" font-size="15" text-anchor="middle" font-weight="600" fill="#073c73">External API</text>
+     <path d="M150 506H820" stroke="#9fb8d8" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
+     <g id="env">
+      <rect x="-20" y="492" width="40" height="28" rx="4" fill="#fff" stroke="#0b5cab" stroke-width="2"/>
+      <path id="envFlap" d="M-20 492l20 14 20-14" stroke="#0b5cab" stroke-width="2" fill="none"/>
+      <text id="envT" x="0" y="512" font-size="12" text-anchor="middle" font-weight="700" fill="#12865a"></text>
+     </g>
+     <text id="envLbl" x="0" y="486" font-size="13" text-anchor="middle" font-weight="600" fill="#073c73"></text>
+    </svg>
+    <button class="hot" data-k="cust" style="left:7%;top:18%;width:20%;height:29%" aria-label="Customer: what is this?"></button>
+    <button class="hot" data-k="gate" style="left:52%;top:8%;width:14.5%;height:37%" aria-label="Door and badge: what is this?"></button>
+    <button class="hot" data-k="api" style="left:72.5%;top:11.5%;width:25%;height:35%" aria-label="Kitchen: what is this?"></button>
+    <button class="hot" data-k="cust" style="left:6.5%;top:61%;width:19.5%;height:26%" aria-label="LWC: what is this?"></button>
+    <button class="hot" data-k="apex" style="left:30%;top:64.5%;width:12.8%;height:22%" aria-label="Apex service: what is this?"></button>
+    <button class="hot" data-k="gate" style="left:50.5%;top:59%;width:16%;height:29%" aria-label="Credentials: what is this?"></button>
+    <button class="hot" data-k="api" style="left:78%;top:61%;width:15%;height:27%" aria-label="External API: what is this?"></button>
+    <div class="ov" id="ovIntro"><div class="card" style="text-align:center"><h3>Request and Reply</h3>You ask. You wait. You get an answer.</div></div>
+    <div class="ov" id="ovErr"><div class="card"><h3>Handle every outcome</h3><ul><li><b style="color:#12865a">200</b> found: show the result</li><li><b>404</b> not found: a normal answer, not a crash</li><li><b style="color:#c81e3a">5xx</b> server error: friendly message</li><li><b style="color:#c81e3a">Timeout</b>: max 120 s per callout</li></ul></div></div>
+    <div class="ov" id="ovUse"><div class="card"><h3>Use it when&hellip;</h3><ul><li>The user needs the answer <b>right now</b></li><li>The other system is <b>fast and reliable</b></li><li>Slow, bulk, or on record save? Use <b>Fire and Forget</b></li></ul></div></div>
+    <div class="sc title" id="sc1"><div class="in"><div>Salesforce integration patterns</div><div class="big">Request and Reply</div><div>Pattern 1 of 6 &middot; about 2 minutes</div></div></div>
+    <div class="sc" id="sc2"><div class="in"><h3>What is integration?</h3>
+     <div class="flow">
+      <div class="sys" style="background:#0b5cab">Salesforce<small>Your org</small></div>
+      <div><div class="arr hi">Outbound &rarr;<br>Salesforce calls out (this video)</div><div class="arr">&larr; Inbound<br>Others call in</div></div>
+      <div class="sys" style="background:#2d2f36">Other system<small>ERP, payments, address service</small></div>
+     </div></div></div>
+    <div class="sc" id="sc3"><div class="in"><h3>Six core patterns</h3>
+     <div class="tiles">
+      <div class="tile hi"><b>1. Request and Reply</b>Ask and wait</div>
+      <div class="tile"><b>2. Fire and Forget</b>Send, don't wait</div>
+      <div class="tile"><b>3. Batch Data Sync</b>Bulk, on a schedule</div>
+      <div class="tile"><b>4. Remote Call-In</b>Others call Salesforce</div>
+      <div class="tile"><b>5. UI Update on Change</b>Live screen updates</div>
+      <div class="tile"><b>6. Data Virtualization</b>See data, don't copy it</div>
+     </div></div></div>
+    <div class="sc" id="sc4"><div class="in"><h3>The scenario</h3>
+     <div class="ba">
+      <div style="background:#fdecef;color:#7a0f22"><b>Today</b><br>Reps type addresses by hand.<br><span class="mono" style="text-decoration:line-through">Beverley Hils, Califonia</span></div>
+      <div style="background:#e5f5ee;color:#0b5a3c"><b>With the integration</b><br>Type a postal code, Salesforce asks an address service.<br><span class="mono">90210 &rarr; Beverly Hills, CA</span></div>
+     </div></div></div>
+    <div class="sc" id="sc5"><div class="in"><h3>What you'll learn</h3>
+     <ol class="learn">
+      <li>The restaurant analogy</li><li>Sending the request</li>
+      <li>Named and External Credentials</li><li>Getting the reply</li>
+      <li>Errors and timeouts</li><li>A live demo in your org</li>
+     </ol></div></div>
+    <div class="sc" id="scA"><div class="in"><h3>Behind the scenes <span class="live">Real data from intdev</span></h3>
+     <div class="rows">
+      <div class="row" data-at="82"><span>Record</span><div>Account: Pattern 1 Demo Co</div></div>
+      <div class="row" data-at="87"><span>Request</span><div class="mono">GET callout:ZipLookup/us/90210<small>&rarr; https://api.zippopotam.us/us/90210</small></div></div>
+      <div class="row" data-at="92"><span>Response</span><div>200 OK in about 1 second<small class="mono">places: [{ city: "Beverly Hills", state: "California", stateCode: "CA" }]</small></div></div>
+      <div class="row" data-at="97"><span>Limits</span><div>Callouts used: 1 of 100 in the transaction</div></div>
+     </div></div></div>
+    <div class="sc shot" id="scB"><div class="shotwrap"><img id="shotImg" src="demo/01-empty.jpg" alt="Screenshot of the Account page in the intdev org"><div class="hl" id="shotHl"></div></div><div class="strip"><b>Real screenshot</b><span id="shotLbl"></span></div></div>
+    <div class="ov end" id="ovEnd"><div class="card" style="text-align:center"><h3>Got it?</h3><p style="margin:0 0 10px">Try the failure modes, or check yourself.</p><button class="btn pri" id="toQuiz">Take the quiz</button> <button class="btn" id="again">Replay</button></div></div>
+   </div>
+
+   <p class="cap" id="cap" aria-live="polite">Press Play to start. Turn your sound on for the voiceover.</p>
+
+   <div class="bar">
+    <button class="btn pri" id="play" aria-label="Play">Play</button>
+    <input type="range" id="seek" min="0" max="120" step="0.1" value="0" aria-label="Seek">
+    <span class="time" id="time">0:00 / 2:00</span>
+    <button class="btn" id="vo" aria-pressed="true">Voice on</button>
+   </div>
+   <div class="chap" id="chap" aria-label="Chapters"></div>
+   <p class="note">Voiceover in Indian English. Captions stay on, and the video waits for each line to finish. Keys: Space plays or pauses, arrows skip 5 seconds.</p>
+  </section>
+
+  <aside class="side" aria-live="polite">
+   <h2 id="iTitle" style="font-size:24px">Click a station</h2>
+   <div id="iBody"><p>During the restaurant part of the video, every station on the stage is clickable. The video pauses and this panel shows the restaurant role, the real Salesforce piece and its code. The buttons below work at any time.</p></div>
+   <div class="stations" id="stations"></div>
+  </aside>
+ </div>
+</main>
+
+<section class="band" style="background:var(--panel)">
+ <div class="wrap">
+  <h2>The cheat sheet: restaurant to Salesforce</h2>
+  <div class="scroll" style="margin-top:16px">
+   <table class="stack">
+    <thead><tr><th>In the restaurant</th><th>In Salesforce</th><th>In our project</th></tr></thead>
+    <tbody>
+     <tr><td>Customer orders and waits at the table</td><td>User clicks a button in an LWC and waits</td><td><code>zipLookup</code> LWC</td></tr>
+     <tr><td>Waiter writes the order and carries it</td><td>Apex builds and sends an <code>HttpRequest</code></td><td><code>ZipLookupService</code></td></tr>
+     <tr><td>Kitchen address on the door</td><td>Named Credential: the endpoint URL</td><td><code>ZipLookup</code></td></tr>
+     <tr><td>Staff badge that opens the door</td><td>External Credential: how to authenticate</td><td><code>ZipLookup_EC</code></td></tr>
+     <tr><td>Staff roster: who gets a badge</td><td>Permission Set granting the principal</td><td><code>Integration_Patterns_Access</code></td></tr>
+     <tr><td>Kitchen cooks the dish</td><td>External system processes the request</td><td>api.zippopotam.us</td></tr>
+     <tr><td>Dish comes back to the table</td><td>HTTP response, JSON parsed into Apex objects</td><td><code>LookupResult</code></td></tr>
+     <tr><td>Kitchen too slow, customer gives up</td><td>Callout timeout, <code>CalloutException</code></td><td><code>req.setTimeout(10000)</code></td></tr>
+    </tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="quizSec">
+ <div class="wrap">
+  <h2>Quick check: 3 questions</h2>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" aria-live="polite"></p>
+  <details>
+   <summary>Read the full transcript</summary>
+   <div id="trans"></div>
+  </details>
+ </div>
+</section>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const DUR = 120, P = 22;
+const CHAPS = [["Overview",0],["Analogy",22],["The order",30],["The badge",42],["The reply",54],["When it breaks",66],["When to use",76],["Live demo",82]];
+const BASE = [
+ [0,4,"Salesforce integration patterns. Pattern 1 of 6: Request and Reply."],
+ [4,9,"Integration means Salesforce exchanging data with other systems. Outbound, Salesforce calls out. Inbound, others call in."],
+ [9,14,"There are six core patterns. Request and Reply is the first: ask, then wait for the answer."],
+ [14,18,"Our scenario: reps mistype addresses. Instead, Salesforce looks up the city from the postal code."],
+ [18,22,"You'll see the analogy, the request, the credentials, the reply, what can break, and a live demo."],
+ [22,26,"Request and Reply: Salesforce asks another system a question, and waits for the answer."],
+ [26,30,"Think of a restaurant. You order, the waiter goes to the kitchen, and you wait."],
+ [30,34.5,"A user types a postal code in the LWC. That's the customer placing an order."],
+ [34.5,38.5,"Apex builds an HTTP request. The waiter writes the order and walks to the kitchen."],
+ [38.5,42,"The code never says where the kitchen is. It only says callout:ZipLookup."],
+ [42,46,"The Named Credential is the kitchen's address. The URL lives here, not in code."],
+ [46,50,"The External Credential is the staff badge: how Salesforce proves who it is."],
+ [50,54,"The Permission Set is the staff roster. Only people on it can use the badge."],
+ [54,58,"The external API cooks the answer: the city and state for that postal code."],
+ [58,62,"The waiter carries the dish back. HTTP 200, with JSON, returns to Apex."],
+ [62,66,"Apex parses the JSON, and the LWC shows it. The customer waited the whole time."],
+ [66,71,"If the kitchen is slow, you can't wait forever. A callout times out at 120 seconds at most."],
+ [71,76,"So handle every outcome: found, not found, server error, and timeout."],
+ [76,82,"Use it when the answer is needed right now, from a fast system. Otherwise, Fire and Forget."],
+ [82,87,"Now the real thing. This ran in your Developer Edition org, intdev, on a demo Account."],
+ [87,92,"Apex sent GET callout:ZipLookup/us/90210. Salesforce filled in the real URL from the Named Credential."],
+ [92,97,"The address service answered in about a second: Beverly Hills, California."],
+ [97,101,"That used 1 of the 100 callouts allowed in one transaction."],
+ [101,106,"Here's what the user saw: the Address Lookup component on the Account page."],
+ [106,110,"They typed 90210 and clicked Look up. The page waited for the reply."],
+ [110,115,"The answer came back: Beverly Hills, California. One click to use it."],
+ [115,120,"Saved. The billing address is now Beverly Hills, California, United States, 90210."]
+];
+const SCENES = [["sc1",0,4],["sc2",4,9],["sc3",9,14],["sc4",14,18],["sc5",18,22],["scA",82,101],["scB",101,DUR+1]];
+const SHOTS = [
+ [101,"demo/01-empty.jpg",[1.6,45,96.4,37.6],"Step 1 of 4: the Address Lookup component on the Account"],
+ [106,"demo/02-typed.jpg",[27.6,70.6,55.4,8.6],"Step 2 of 4: postal code 90210, then Look up"],
+ [110,"demo/03-result.jpg",[4.8,80.4,90.2,10.6],"Step 3 of 4: the reply, Beverly Hills, California (CA)"],
+ [115,"demo/04-toast.jpg",[48.6,1,49.4,10.6],"Step 4 of 4: billing address saved on the Account"]
+];
+SHOTS.forEach(x => { const im = new Image(); im.src = x[1]; });
+const ALT = {
+ nobadge:{
+  28:"Your user isn't on the roster. The Permission Set doesn't grant the badge.",
+  32:"The door stays shut. Salesforce says: we couldn't access the credential.",
+  36:"The waiter comes back empty-handed. Apex catches a CalloutException.",
+  40:"The fix: assign the Permission Set that grants the External Credential principal."},
+ timeout:{
+  32:"The kitchen is overloaded. The order sits there, and sits there.",
+  36:"After the timeout set with req.setTimeout(), Salesforce gives up.",
+  40:"CalloutException: read timed out. Show a clear message, and maybe retry later."}
+};
+const INFO = {
+ cust:{t:"Customer = LWC",r:"The customer places an order and waits at the table until the dish arrives.",s:"The zipLookup LWC calls the Apex controller and shows a spinner until the answer comes back. The user is blocked while waiting: that is what makes this pattern synchronous.",c:"// zipLookup.js\nthis.result = await lookup({\n  countryCode: this.countryCode,\n  postalCode: this.postalCode\n});"},
+ apex:{t:"Waiter = Apex service",r:"The waiter writes down the order, carries it to the kitchen, and brings the dish (or bad news) back.",s:"ZipLookupService builds the HttpRequest, sets a timeout, sends it, then handles 200, 404, other errors and network failures before parsing the JSON.",c:"HttpRequest req = new HttpRequest();\nreq.setEndpoint('callout:ZipLookup/us/' + postalCode);\nreq.setMethod('GET');\nreq.setTimeout(10000);\nHttpResponse res = new Http().send(req);"},
+ gate:{t:"Door, badge, roster = Credentials",r:"The address on the door says where the kitchen is. The staff badge opens it. Only staff on the roster are given a badge.",s:"Named Credential = WHERE (the URL). External Credential = HOW Salesforce authenticates. Permission Set = WHO may use the External Credential's principal. Miss the last one and the callout fails.",c:"Named Credential    ZipLookup\n  -> https://api.zippopotam.us\nExternal Credential ZipLookup_EC\n  -> Custom auth, principal 'Default'\nPermission Set      Integration_Patterns_Access\n  -> grants ZipLookup_EC-Default"},
+ api:{t:"Kitchen = External API",r:"The kitchen cooks the dish. It can be quick, slow, closed, or out of that dish.",s:"api.zippopotam.us returns JSON. 200 means found, 404 means not found (a normal business answer), 5xx or no reply means failure.",c:'{"post code": "90210",\n "places": [{\n   "place name": "Beverly Hills",\n   "state abbreviation": "CA"\n }]}'}
+};
+const QUIZ = [
+ {q:"In the restaurant analogy, what is the Named Credential?",o:["The staff badge","The kitchen's address on the door","The waiter"],a:1,e:"Named Credential = where to call. The badge is the External Credential."},
+ {q:"A user sees \"We couldn't access the credential(s)\". What's the most likely fix?",o:["Increase the callout timeout","Add a Remote Site Setting","Assign the Permission Set that grants the External Credential principal"],a:2,e:"No badge on the roster: the user needs principal access through a Permission Set."},
+ {q:"When should you NOT use Request and Reply?",o:["A user needs a city for a postal code right now","A trigger on 10,000 records must notify a slow ERP","Checking a customer's credit limit before confirming an order screen"],a:1,e:"Slow systems, bulk volumes and record saves call for Fire and Forget or events."}
+];
+
+let gt = 0, playing = false, last = 0, mode = "normal", capIdx = -1;
+let voiceOn = true, clipOn = false;
+const au = new Audio();
+au.onended = au.onerror = () => { clipOn = false; };
+const clipFor = i => { const k = BASE[i][0] - P; return ALT[mode] && ALT[mode][k] ? `voice/${mode}-${k}.wav` : `voice/c${i}.wav`; };
+function playClip(i) {
+ stopClip();
+ if (!voiceOn || i < 0) return;
+ au.src = clipFor(i); clipOn = true;
+ const pr = au.play(); if (pr) pr.catch(() => { clipOn = false; });
+ if (BASE[i+1]) fetch(clipFor(i+1)).catch(() => {});
+}
+function stopClip() { au.pause(); clipOn = false; }
+
+const caption = i => { const c = BASE[i]; return (ALT[mode] && ALT[mode][c[0]-P]) || c[2]; };
+const fmt = s => Math.floor(s/60) + ":" + String(Math.floor(s%60)).padStart(2,"0");
+const lerp = (a,b,p) => a + (b-a)*Math.max(0,Math.min(1,p));
+const ease = p => { p = Math.max(0,Math.min(1,p)); return p<.5 ? 2*p*p : 1-((-2*p+2)**2)/2; };
+const set = (id, attr, v) => document.getElementById(id).setAttribute(attr, v);
+
+function waiterX() {
+ const t = gt - P;
+ const fail = mode === "nobadge";
+ const far = fail ? 470 : 690;
+ if (t < 12.5) return 190;
+ if (t < 20) return lerp(190, 470, ease((t-12.5)/7.5));
+ if (t < 31) return 470;
+ if (t < 32.5) return fail ? 470 : lerp(470, 690, ease((t-31)/1.5));
+ if (t < 36) return far + (fail ? Math.sin(t*14)*4 : 0);
+ if (t < 40) return lerp(far, 190, ease((t-36)/4));
+ return 190;
+}
+
+function render() {
+ const t = gt - P;
+ const ok = mode === "normal", fail = mode === "nobadge", slow = mode === "timeout";
+ const x = waiterX();
+ set("waiter","transform",`translate(${x} 0)`);
+ set("env","transform",`translate(${x} 0)`);
+ const going = t >= 12.5 && t < 36, back = t >= 36 && t < 40;
+ set("note","opacity", going ? 1 : 0);
+ set("dish","opacity", ok && back ? 1 : 0);
+ set("sad","opacity", !ok && back ? 1 : 0);
+ set("env","opacity", (going || back) ? 1 : 0);
+ set("envFlap","opacity", back ? 0 : 1);
+ const envT = document.getElementById("envT"), envL = document.getElementById("envLbl");
+ envT.textContent = back ? (ok ? "{ }" : "!") : "";
+ envT.setAttribute("fill", ok ? "#12865a" : "#c81e3a");
+ envL.setAttribute("x", x);
+ envL.textContent = going ? "GET /us/90210" : back ? (ok ? "200 OK + JSON" : "CalloutException") : "";
+ envL.setAttribute("fill", back && !ok ? "#c81e3a" : "#073c73");
+ set("bubble","opacity", t >= 8 && t < 13 ? 1 : 0);
+ set("roster","opacity", t >= 28 && t < 33 ? 1 : 0);
+ const swiped = t >= 29.5;
+ const rc = !swiped ? "#8c919c" : fail ? "#c81e3a" : "#3ddc97";
+ set("rdr","fill", rc); set("lock","fill", rc);
+ const open = !fail && t >= 30.5 && t < 37;
+ set("door","width", open ? 12 : 78);
+ set("steam","opacity", ok && t >= 32.5 && t < 36 ? .9 : 0);
+ set("clk","opacity", slow && t >= 32.5 && t < 41 ? 1 : 0);
+ set("hand","transform",`rotate(${(t*240)%360} 890 104)`);
+ const typed = "90210".slice(0, Math.max(0, Math.floor((t-9.5)/0.3)));
+ document.getElementById("lwcIn").textContent = t >= 9.5 ? typed : "";
+ const out = document.getElementById("lwcOut");
+ if (t >= 40.5) { out.textContent = ok ? "Beverly Hills, CA" : fail ? "No access to credential" : "Service timed out"; out.setAttribute("fill", ok ? "#12865a" : "#c81e3a"); }
+ else out.textContent = t >= 12.5 && t < 40.5 ? "Waiting..." : "";
+ if (t >= 40.5 || t < 12.5) out.setAttribute("fill", t >= 40.5 && !ok ? "#c81e3a" : "#12865a"); else out.setAttribute("fill","#5a6070");
+ const act = t>=8&&t<12.5||t>=40&&t<44 ? "cust" : t>=12.5&&t<20||t>=36&&t<40 ? "apex" : t>=20&&t<32 ? "gate" : t>=32&&t<36 ? "api" : "";
+ for (const k of ["cust","gate","api"]) set("gt-"+k,"opacity", act===k ? 1 : 0);
+ for (const k of ["cust","apex","gate","api"]) set("gb-"+k,"opacity", act===k ? 1 : 0);
+ $("#ovIntro").classList.toggle("on", t >= 0 && t < 3.5);
+ $("#ovErr").classList.toggle("on", t >= 44 && t < 54);
+ $("#ovUse").classList.toggle("on", t >= 54 && t < 60);
+ for (const [id,a,b] of SCENES) document.getElementById(id).classList.toggle("on", gt >= a && gt < b);
+ document.querySelectorAll("#scA .row").forEach(r => r.classList.toggle("show", gt >= +r.dataset.at));
+ const sh = SHOTS.reduce((a,x) => gt >= x[0] ? x : a, SHOTS[0]);
+ const img = $("#shotImg");
+ if (!img.src.endsWith(sh[1])) img.src = sh[1];
+ const hl = $("#shotHl").style; [hl.left,hl.top,hl.width,hl.height] = sh[2].map(v => v + "%");
+ $("#shotLbl").textContent = sh[3];
+ $("#ovEnd").classList.toggle("on", gt >= DUR - 0.1 && !playing);
+ $("#seek").value = gt;
+ $("#time").textContent = fmt(gt) + " / 2:00";
+ const ci = CHAPS.reduce((a,c,i) => gt >= c[1] ? i : a, 0);
+ document.querySelectorAll("#chap button").forEach((b,i) => b.classList.toggle("on", i === ci));
+ const idx = BASE.findIndex(c => gt >= c[0] && gt < c[1]);
+ const i2 = idx < 0 ? BASE.length-1 : idx;
+ if (i2 !== capIdx) {
+  capIdx = i2;
+  $("#cap").textContent = caption(i2);
+  if (playing) playClip(i2);
+ }
+}
+
+
+function tick(now) {
+ if (!playing) return;
+ const dt = Math.min(.1, (now - last) / 1000); last = now;
+ const end = BASE[capIdx] ? BASE[capIdx][1] : DUR;
+ // hold at the end of a caption while its voice line is still playing
+ if (!(voiceOn && clipOn && gt + dt >= end - 0.02)) gt = Math.min(DUR, gt + dt);
+ render();
+ if (gt >= DUR) { pause(); render(); return; }
+ requestAnimationFrame(tick);
+}
+function play() {
+ if (gt >= DUR) seek(0);
+ playing = true; last = performance.now();
+ $("#play").textContent = "Pause"; $("#play").setAttribute("aria-label","Pause");
+ playClip(capIdx);
+ requestAnimationFrame(tick);
+}
+function pause() {
+ playing = false; stopClip();
+ $("#play").textContent = gt >= DUR ? "Replay" : "Play"; $("#play").setAttribute("aria-label","Play");
+}
+function seek(s) { stopClip(); gt = Math.max(0, Math.min(DUR, s)); capIdx = -1; render(); }
+
+function showInfo(k) {
+ pause(); render();
+ const d = INFO[k];
+ $("#iTitle").textContent = d.t;
+ const body = $("#iBody"); body.innerHTML = "";
+ const p1 = document.createElement("p"); p1.innerHTML = '<span class="tag t-r">Restaurant</span>'; p1.append(d.r);
+ const p2 = document.createElement("p"); p2.innerHTML = '<span class="tag t-s">Salesforce</span>'; p2.append(d.s);
+ const pre = document.createElement("pre"); pre.textContent = d.c;
+ body.append(p1, p2, pre);
+ document.querySelectorAll("#stations button").forEach(b => b.classList.toggle("on", b.dataset.k === k));
+}
+
+$("#chap").innerHTML = CHAPS.map((c,i) => `<button data-i="${i}">${c[0]}</button>`).join("") + '<button data-q="1">Quiz</button>';
+$("#stations").innerHTML = Object.entries(INFO).map(([k,d]) => `<button data-k="${k}">${d.t}</button>`).join("");
+$("#trans").innerHTML = BASE.map(c => `<p><b>${fmt(c[0])}</b> ${c[2]}</p>`).join("");
+
+$("#play").onclick = () => playing ? pause() : play();
+$("#vo").onclick = () => { voiceOn = !voiceOn; $("#vo").textContent = voiceOn ? "Voice on" : "Voice off"; $("#vo").setAttribute("aria-pressed", voiceOn); if (!voiceOn) stopClip(); else if (playing) playClip(capIdx); };
+$("#seek").oninput = e => seek(+e.target.value);
+$("#chap").onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.q) { pause(); $("#quizSec").scrollIntoView({behavior:"smooth"}); return; } seek(CHAPS[+b.dataset.i][1]); };
+$("#mode").onclick = e => { const b = e.target.closest("button"); if (!b) return; mode = b.dataset.m; document.querySelectorAll("#mode button").forEach(x => x.setAttribute("aria-pressed", x === b)); seek(mode === "normal" ? P : P + 20); if (!playing) play(); };
+document.querySelectorAll(".hot").forEach(h => h.onclick = () => showInfo(h.dataset.k));
+$("#stations").onclick = e => { const b = e.target.closest("button"); if (b) showInfo(b.dataset.k); };
+$("#toQuiz").onclick = () => $("#quizSec").scrollIntoView({behavior:"smooth"});
+$("#again").onclick = () => { seek(0); play(); };
+document.addEventListener("keydown", e => {
+ if (e.target.closest("input,textarea")) return;
+ if (e.code === "Space" && !e.target.closest("button")) { e.preventDefault(); playing ? pause() : play(); }
+ if (e.key === "ArrowRight" && !e.target.closest("input")) seek(gt + 5);
+ if (e.key === "ArrowLeft" && !e.target.closest("input")) seek(gt - 5);
+});
+
+const answered = {};
+$("#quiz").innerHTML = QUIZ.map((q,i) => `<div class="q" data-i="${i}"><p>${i+1}. ${q.q.replace(/</g,"&lt;")}</p>${q.o.map((o,j) => `<button class="opt" data-j="${j}">${o}</button>`).join("")}<div class="fb"></div></div>`).join("");
+$("#quiz").onclick = e => {
+ const b = e.target.closest(".opt"); if (!b) return;
+ const box = b.closest(".q"), i = +box.dataset.i, q = QUIZ[i], j = +b.dataset.j;
+ if (answered[i] !== undefined) return;
+ answered[i] = j === q.a;
+ box.querySelectorAll(".opt").forEach((o,k) => { if (k === q.a) o.classList.add("right"); else if (k === j) o.classList.add("wrong"); });
+ box.querySelector(".fb").textContent = (j === q.a ? "Correct. " : "Not quite. ") + q.e;
+ const n = Object.keys(answered).length;
+ if (n === QUIZ.length) { const s = Object.values(answered).filter(Boolean).length; $("#score").textContent = `You scored ${s} of ${QUIZ.length}. ` + (s === 3 ? "Ready for Pattern 2." : "Replay the failure modes and try again tomorrow."); }
+};
+
+render();
+}
+</script>
+</body>
+</html>

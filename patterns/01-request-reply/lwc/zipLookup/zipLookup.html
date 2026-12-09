@@ -1,0 +1,36 @@
+<template>
+    <lightning-card title="Address Lookup (Request and Reply)" icon-name="standard:address">
+        <div class="slds-p-horizontal_medium">
+            <div class="slds-grid slds-gutters slds-grid_vertical-align-end">
+                <div class="slds-col slds-size_1-of-4">
+                    <lightning-input label="Country" value={countryCode} onchange={handleCountry}></lightning-input>
+                </div>
+                <div class="slds-col slds-size_2-of-4">
+                    <lightning-input label="Postal code" value={postalCode} onchange={handlePostal}></lightning-input>
+                </div>
+                <div class="slds-col slds-size_1-of-4">
+                    <lightning-button label="Look up" variant="brand" onclick={handleLookup}></lightning-button>
+                </div>
+            </div>
+
+            <template lwc:if={loading}>
+                <lightning-spinner size="small" alternative-text="Calling external service"></lightning-spinner>
+            </template>
+
+            <template lwc:if={error}>
+                <p class="slds-text-color_error slds-m-top_small">{error}</p>
+            </template>
+
+            <template lwc:if={notFound}>
+                <p class="slds-m-top_small">No match for that postal code.</p>
+            </template>
+
+            <template for:each={places} for:item="place">
+                <div key={place.key} class="slds-box slds-box_x-small slds-m-top_small slds-grid slds-grid_align-spread">
+                    <span>{place.city}, {place.state} ({place.stateCode})</span>
+                    <lightning-button label="Use as billing address" data-index={place.key} onclick={handleApply}></lightning-button>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>

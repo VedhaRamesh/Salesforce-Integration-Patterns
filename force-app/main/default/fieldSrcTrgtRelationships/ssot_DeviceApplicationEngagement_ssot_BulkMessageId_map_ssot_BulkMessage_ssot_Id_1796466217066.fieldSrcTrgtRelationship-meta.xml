@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FieldSrcTrgtRelationship xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <definitionCreationType>Standard</definitionCreationType>
+    <lookupFieldName>ssot__DeviceApplicationEngagement__dlm.rel_1796466217066_end__c</lookupFieldName>
+    <masterLabel>ssot_DeviceApplicationEngagement_ssot_BulkMessageId_map_ssot_BulkMessage_ssot_Id_1796466217066</masterLabel>
+    <owner>DataCloud</owner>
+    <relationshipCardinality>ManyToOne</relationshipCardinality>
+    <sourceFieldName>ssot__DeviceApplicationEngagement__dlm.ssot__BulkMessageId__c</sourceFieldName>
+    <targetEntity xsi:nil="true"/>
+    <targetFieldName>ssot__BulkMessage__dlm.ssot__Id__c</targetFieldName>
+</FieldSrcTrgtRelationship>

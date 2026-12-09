@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ExternalClientApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <contactEmail>vedhaviyas@innovalleyworks.com</contactEmail>
+    <description>Pattern 2: the external Order Management System logs in with OAuth 2.0 Client Credentials.</description>
+    <distributionState>Local</distributionState>
+    <isProtected>false</isProtected>
+    <label>OMS Integration</label>
+</ExternalClientApplication>

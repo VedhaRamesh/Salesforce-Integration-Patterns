@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DataSourceObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <dataSource>ConsentAuditTrailV2_00DkO000001RvPp_1bdeb134_e4bc_49f8_a97a_981a2caf4f8a</dataSource>
+    <externalRecordIdentifier>ConsentAuditTrailV2_00DkO000001RvPp_ConsentAuditTrail_3D4534DC</externalRecordIdentifier>
+    <masterLabel>ConsentAuditTrailV2_00DkO000001RvPp_ConsentAuditTrail_3D4534DC</masterLabel>
+    <storageType>LOCAL</storageType>
+    <templateVersion>1</templateVersion>
+</DataSourceObject>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FieldSrcTrgtRelationship xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <definitionCreationType>System</definitionCreationType>
+    <lookupFieldName>ContactPointPhoneIdentityLink__dlm.rel_1796465880549_end__c</lookupFieldName>
+    <masterLabel>ContactPointPhoneIdentityLink_UnifiedRecordId_map_UnifiedContactPointPhone_ssot_Id_1796465880549</masterLabel>
+    <owner>DataCloud</owner>
+    <relationshipCardinality>ManyToOne</relationshipCardinality>
+    <sourceFieldName>ContactPointPhoneIdentityLink__dlm.UnifiedRecordId__c</sourceFieldName>
+    <targetEntity xsi:nil="true"/>
+    <targetFieldName>UnifiedContactPointPhone__dlm.ssot__Id__c</targetFieldName>
+</FieldSrcTrgtRelationship>

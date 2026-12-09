@@ -1,0 +1,13 @@
+{
+  "type" : "sfdc_cms__themeLayout",
+  "title" : "Lightning Out Full Page",
+  "contentBody" : {
+    "component" : {
+      "attributes" : { },
+      "definition" : "experience_marketing_landing:lightningOutFullPage",
+      "id" : "2d5b7017-53d6-4c07-bb98-b13f8049151f",
+      "type" : "component"
+    }
+  },
+  "urlName" : "lightning-out-full-page"
+}

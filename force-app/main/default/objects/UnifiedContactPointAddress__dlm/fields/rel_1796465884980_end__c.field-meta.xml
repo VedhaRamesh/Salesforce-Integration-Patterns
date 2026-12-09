@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>rel_1796465884980_end__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <label>UnifiedContactPointAddress_ssot_Part_rel</label>
+    <referenceTo>UnifiedIndividual__dlm</referenceTo>
+    <relationshipLabel>UnifiedContactPointAddress_ssot_Part_rel</relationshipLabel>
+    <relationshipName>rel_1796465884980_end</relationshipName>
+    <required>false</required>
+    <type>Lookup</type>
+</CustomField>

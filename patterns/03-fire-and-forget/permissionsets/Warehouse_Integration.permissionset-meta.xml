@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Pattern 3: what the warehouse may do. Read (subscribe to) Shipment Request events. Assign to the warehouse integration user.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Warehouse Integration</label>
+    <fieldPermissions><editable>false</editable><field>Customer_Order__c.Sent_To_Warehouse__c</field><readable>true</readable></fieldPermissions>
+    <objectPermissions><allowCreate>false</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>Customer_Order__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+    <objectPermissions><allowCreate>false</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>Shipment_Request__e</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+</PermissionSet>

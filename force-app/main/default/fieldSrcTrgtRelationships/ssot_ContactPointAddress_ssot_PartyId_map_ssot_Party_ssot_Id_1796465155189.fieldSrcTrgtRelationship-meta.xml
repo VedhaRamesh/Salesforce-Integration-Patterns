@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FieldSrcTrgtRelationship xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <definitionCreationType>Standard</definitionCreationType>
+    <lookupFieldName>ssot__ContactPointAddress__dlm.rel_1796465155189_end__c</lookupFieldName>
+    <masterLabel>ssot_ContactPointAddress_ssot_PartyId_map_ssot_Party_ssot_Id_1796465155189</masterLabel>
+    <owner>DataCloud</owner>
+    <relationshipCardinality>ManyToOne</relationshipCardinality>
+    <sourceFieldName>ssot__ContactPointAddress__dlm.ssot__PartyId__c</sourceFieldName>
+    <targetEntity xsi:nil="true"/>
+    <targetFieldName>ssot__Party__dlm.ssot__Id__c</targetFieldName>
+</FieldSrcTrgtRelationship>

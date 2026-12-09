@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FieldSrcTrgtRelationship xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <definitionCreationType>Standard</definitionCreationType>
+    <lookupFieldName>ssot__MessageEngagement__dlm.rel_1796466300285_end__c</lookupFieldName>
+    <masterLabel>ssot_MessageEngagement_ssot_CommunicationSubscriptionId_map_ssot_CommunicationSubscription_ssot_Id_1796466300285</masterLabel>
+    <owner>DataCloud</owner>
+    <relationshipCardinality>ManyToOne</relationshipCardinality>
+    <sourceFieldName>ssot__MessageEngagement__dlm.ssot__CommunicationSubscriptionId__c</sourceFieldName>
+    <targetEntity xsi:nil="true"/>
+    <targetFieldName>ssot__CommunicationSubscription__dlm.ssot__Id__c</targetFieldName>
+</FieldSrcTrgtRelationship>

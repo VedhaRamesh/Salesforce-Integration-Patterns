@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<AnalyticsWorkspace xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>This workspace consists of Tableau Einstein assets created via app install</description>
+    <masterLabel>Marketing Performance Intelligence</masterLabel>
+    <workspaceAssetRelationships>
+        <asset>Marketing_Intelligence_Custom_Semantic_Model_00DkO000001RvPp</asset>
+        <assetType>SemanticModel</assetType>
+        <assetUsageType>Referenced</assetUsageType>
+        <workspace>Marketing_Performance_Intelligence</workspace>
+    </workspaceAssetRelationships>
+</AnalyticsWorkspace>

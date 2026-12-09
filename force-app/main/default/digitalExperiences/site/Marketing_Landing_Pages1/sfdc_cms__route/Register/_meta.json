@@ -1,0 +1,6 @@
+{
+  "apiName" : "Register",
+  "type" : "sfdc_cms__route",
+  "path" : "routes",
+  "contentKey" : "MCLOKABJTXMBCTVEJJLUTRVMA64U"
+}

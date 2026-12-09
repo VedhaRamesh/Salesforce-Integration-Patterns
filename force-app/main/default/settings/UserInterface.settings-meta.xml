@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<UserInterfaceSettings xmlns="http://soap.sforce.com/2006/04/metadata">
+    <alternateAlohaListView>true</alternateAlohaListView>
+    <dynamicMruActionsOff>false</dynamicMruActionsOff>
+    <enableAsyncRelatedLists>false</enableAsyncRelatedLists>
+    <enableClickjackUserPageHeaderless>false</enableClickjackUserPageHeaderless>
+    <enableCollapsibleSections>true</enableCollapsibleSections>
+    <enableCollapsibleSideBar>false</enableCollapsibleSideBar>
+    <enableCustomObjectTruncate>false</enableCustomObjectTruncate>
+    <enableCustomeSideBarOnAllPages>false</enableCustomeSideBarOnAllPages>
+    <enableDeleteFieldHistory>false</enableDeleteFieldHistory>
+    <enableEinsteinCopilotSetupCompleted>true</enableEinsteinCopilotSetupCompleted>
+    <enableExternalObjectAsyncRelatedLists>true</enableExternalObjectAsyncRelatedLists>
+    <enableHoverDetails>true</enableHoverDetails>
+    <enableInlineEdit>true</enableInlineEdit>
+    <enableLightningVerticalNav>true</enableLightningVerticalNav>
+    <enableNewPageLayoutEditor>true</enableNewPageLayoutEditor>
+    <enablePersonalCanvas>true</enablePersonalCanvas>
+    <enablePrintableListViews>true</enablePrintableListViews>
+    <enableQuickCreate>true</enableQuickCreate>
+    <enableQuickSetupPanel>true</enableQuickSetupPanel>
+    <enableRelatedListHovers>true</enableRelatedListHovers>
+    <enableSldsV2DarkModeInCosmos>false</enableSldsV2DarkModeInCosmos>
+    <enableSpotlight>true</enableSpotlight>
+    <enableTabOrganizer>true</enableTabOrganizer>
+    <enableVertNavThemedIconsEnabled>true</enableVertNavThemedIconsEnabled>
+    <enableVerticalNavSeamlessSwitching>true</enableVerticalNavSeamlessSwitching>
+    <listViewIleBypassLayout>false</listViewIleBypassLayout>
+    <listViewIleMultiRecordType>false</listViewIleMultiRecordType>
+    <multiColumnSort>false</multiColumnSort>
+    <multiColumnSortLv>true</multiColumnSortLv>
+    <multiColumnSortRl>true</multiColumnSortRl>
+    <usersEditSharedListViews>false</usersEditSharedListViews>
+</UserInterfaceSettings>

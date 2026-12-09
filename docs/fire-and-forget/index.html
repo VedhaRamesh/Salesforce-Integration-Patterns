@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fire and Forget Explained</title>
+<meta name="claude:search" content="An interactive explainer of the Salesforce Fire and Forget integration pattern, told as a restaurant kitchen's ticket rail: the cashier pins a numbered ticket and moves on, the cook takes it when ready. Scroll through chapters that drive an animated stage, replay failure cases (cook on break, voided bill, duplicate ticket), play with a kitchen simulator of Platform Events, Replay IDs and duplicates, then watch a replay of a real run against a Salesforce org, a quiz and a cheat sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Work+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a training piece a junior developer enjoys, kitchen-warm, precise where it matters
+   IDEA a restaurant's order ticket rail: thermal tickets, numbers, VOID stamps, a cook's notebook
+   PICTURE a 16:9 stage: dark steel kitchen on top, the real Salesforce to warehouse path on paper below, tickets travelling in step
+   COLOUR thermal-paper cream ground, steel charcoal stage, ticket red for VOID and failures, Salesforce blue for the real systems, kitchen green for done
+   TYPE Big Shoulders Display (kitchen signage) for titles, Work Sans for text, IBM Plex Mono for ticket print and code
+   LAYOUT laptop: failure tickets across the top, sticky stage left, chapters scroll right; phone: title, tickets, sticky stage, chapters, simulator */
+:root{color-scheme:light dark;--bg:light-dark(#f4eee2,#141517);--ink:light-dark(#1d1b18,#eee8dc);--soft:light-dark(#655d52,#a8a194);--line:light-dark(#d8cdb9,#35332f);--tk:light-dark(#fffdf7,#22211e);--red:light-dark(#c71f37,#ff6b7d);--blue:light-dark(#0b5cab,#7ab8ff);--ok:light-dark(#1d7a4f,#62d29c);--steel:#272b30;--glow:light-dark(transparent,rgba(255,196,120,.16))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,6vw,64px)}
+h2{font-size:clamp(28px,3.4vw,38px)}
+h3{font-size:24px}
+code,.mono,pre{font-family:"IBM Plex Mono",ui-monospace,monospace}
+code{overflow-wrap:anywhere;font-size:.92em}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--soft);max-width:66ch;margin:12px 0 0;font-size:17px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+/* tickets: thermal paper with a perforated bottom edge */
+.tkt{background:var(--tk);border-radius:6px 6px 0 0;padding:14px 16px 22px;box-shadow:0 0 0 1px var(--line),0 0 28px var(--glow);-webkit-mask:radial-gradient(6px at 50% 100%,#0000 96%,#000) 50%/16px 100%;mask:radial-gradient(6px at 50% 100%,#0000 96%,#000) 50%/16px 100%}
+.stub{display:flex;justify-content:space-between;gap:10px;font:600 13px "IBM Plex Mono",monospace;color:var(--soft);border-bottom:2px dashed var(--line);padding-bottom:8px;margin-bottom:10px}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+@media(max-width:700px){.head{grid-template-columns:minmax(0,1fr)}}
+.order{font:13px/1.5 "IBM Plex Mono",monospace;color:var(--soft);transform:rotate(1.5deg);max-width:300px}
+.order b{color:var(--ink)}
+.cases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+@media(max-width:820px){.cases{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cases button{--c:var(--ok);text-align:left;cursor:pointer;border:0;display:grid;gap:2px;min-height:96px;transition:transform .15s}
+.cases button[data-m=offline]{--c:#b8860b}.cases button[data-m=rollback]{--c:var(--red)}.cases button[data-m=duplicate]{--c:var(--blue)}
+.cases button:hover{transform:translateY(-3px) rotate(-.6deg)}
+.cases button[aria-pressed=true]{box-shadow:0 0 0 3px var(--c)}
+.cases b{font:800 22px/1.05 "Big Shoulders Display",sans-serif}
+.cases small{color:var(--soft);font-size:14px}
+.cases .stub{margin-bottom:6px;color:var(--c)}
+/* story: sticky stage + scrolling chapters */
+.story{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(min-width:901px){.player{position:sticky;top:16px}}
+@media(max-width:900px){.story{grid-template-columns:minmax(0,1fr)}.player{position:sticky;top:0;z-index:3;background:var(--bg);padding-top:8px;box-shadow:0 10px 14px -12px rgba(0,0,0,.35)}}
+.stage{position:relative;aspect-ratio:16/9;container-type:inline-size;border-radius:12px;overflow:hidden;background:var(--steel)}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hot{position:absolute;border:2px dashed transparent;border-radius:10px;background:none;cursor:pointer;padding:0}
+.hot:hover,.hot:focus-visible{border-color:#7ab8ff;background:rgba(122,184,255,.1);outline:none}
+.cap{min-height:3.1em;margin:10px 0 0;font-size:clamp(15px,1.7vw,18px);font-weight:600;line-height:1.4}
+.bar{display:flex;align-items:center;gap:10px;margin-top:8px}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--tk);cursor:pointer;font-weight:600}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:92px}
+.track{position:relative;flex:1;height:44px}
+.track input{position:absolute;inset:0;width:100%;margin:0;opacity:0;cursor:pointer}
+.rail{position:absolute;left:0;right:0;top:19px;height:6px;border-radius:3px;background:var(--line)}
+.fill{position:absolute;left:0;top:19px;height:6px;border-radius:3px;background:var(--red)}
+.tick{position:absolute;top:14px;width:2px;height:16px;background:var(--soft);opacity:.55}
+.time{font:13px "IBM Plex Mono",monospace;color:var(--soft);white-space:nowrap}
+.note{font-size:14px;color:var(--soft);margin:6px 0 0}
+@media(max-width:900px){.player .note{display:none}.cap{min-height:2.9em;font-size:15px;margin-top:6px}}
+.chapters{display:grid;gap:clamp(28px,5vh,56px);padding-bottom:30vh}
+.ch{scroll-margin-top:20px;transition:transform .25s,opacity .25s;opacity:.72}
+.ch.on{opacity:1;transform:translateX(-4px)}
+.ch h3{margin-bottom:6px}
+.ch p{margin:8px 0}
+.ch .stub span:last-child{color:var(--red)}
+.ch .go{margin-top:6px;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:none;cursor:pointer;font-size:14px;font-weight:600}
+pre{overflow-x:auto;background:#1a1d21;color:#e9e3d6;border-radius:8px;padding:12px;font-size:13px;line-height:1.5;margin:10px 0 0}
+.mini{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.mini td{padding:6px 4px;border-bottom:1px dashed var(--line);vertical-align:top}
+.mini td:first-child{font-weight:600;width:42%}
+.yes{color:var(--ok);font-weight:600}
+/* scenes inside the stage */
+.sc{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .4s;display:grid;place-items:center;padding:3.5cqw 4.5cqw;font-size:clamp(11px,2.1cqw,19px);line-height:1.35;overflow:hidden;color:#efe8da;background:var(--steel)}
+.sc.on{opacity:1;pointer-events:auto}
+.sc .in{width:100%}
+.sc h4{font:800 clamp(18px,5cqw,46px)/1 "Big Shoulders Display",sans-serif;margin:0 0 2cqw}
+.sc .big{font:800 clamp(34px,11cqw,104px)/.95 "Big Shoulders Display",sans-serif;margin:1.4cqw 0}
+.pt{background:#fffaf0;color:#1d1b18;border-radius:5px 5px 0 0;padding:1.8cqw 2.2cqw 2.8cqw;-webkit-mask:radial-gradient(.6cqw at 50% 100%,#0000 96%,#000) 50%/1.8cqw 100%;mask:radial-gradient(.6cqw at 50% 100%,#0000 96%,#000) 50%/1.8cqw 100%}
+.pt .ps{font:600 .78em "IBM Plex Mono",monospace;color:#7a7266;border-bottom:.25cqw dashed #cfc5b2;padding-bottom:.8cqw;margin-bottom:1cqw;display:flex;justify-content:space-between}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.4cqw}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.6cqw}
+.pt.win{box-shadow:inset 0 0 0 .4cqw #1d7a4f}
+.pt b{display:block;font-size:1.05em}
+.pt small{display:block;color:#655d52;font-size:.85em;margin-top:.6cqw}
+.stamp{display:inline-block;border:.3cqw solid currentColor;border-radius:.6cqw;padding:0 .8cqw;font:800 1em "Big Shoulders Display",sans-serif;transform:rotate(-6deg);color:#c71f37}
+.stamp.g{color:#1d7a4f}
+.list{margin:0;padding-left:1.1em}
+.list li+li{margin-top:.8cqw}
+/* live demo: the warehouse screen */
+.sc.wh{display:grid;grid-template-rows:auto minmax(0,1fr);place-items:stretch;padding:0;background:#f1f2f4;color:#1b232b;font-size:clamp(8px,1.55cqw,14px)}
+.whH{display:flex;align-items:center;gap:2cqw;background:#23303d;color:#fff;padding:1.2cqw 2.4cqw;border-bottom:.45cqw solid #e08a1e}
+.whH b{font-size:1.25em}
+.whH .pl{margin-left:auto;display:flex;align-items:center;gap:.8cqw;background:rgba(255,255,255,.14);border-radius:999px;padding:.3em .9em;font-weight:600;white-space:nowrap}
+.whH .dot{width:.8em;height:.8em;border-radius:50%;background:#5ee0a4}
+.whH .dot.off{background:#f0646f}
+.whB{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1.6cqw;padding:1.6cqw 2.4cqw;min-height:0}
+.whC{background:#fff;border-radius:1cqw;box-shadow:0 1px 3px rgba(0,0,0,.12);padding:1.2cqw 1.6cqw;overflow:hidden}
+.whC h5{margin:0 0 .8cqw;font-size:1.1em}
+.wt{width:100%;border-collapse:collapse}
+.wt th,.wt td{text-align:left;padding:.7cqw .6cqw;border-bottom:1px solid #e0e4e8;vertical-align:middle}
+.wt th{font-size:.82em;color:#5f6b76}
+.wt td small{display:block;color:#5f6b76;font-size:.82em}
+.wt td.mono{white-space:nowrap}
+.wt tr{animation:rowin .5s}
+@keyframes rowin{from{background:#ffe9c7}}
+.sb{display:inline-block;border-radius:.5cqw;padding:.25em .7em;font-weight:700;font-size:.85em;white-space:nowrap}
+.sb.live{background:#e5f5ee;color:#0b5a3c}.sb.cu{background:#fff1cf;color:#7a5200}.sb.pick{background:#e6effc;color:#073c73}.sb.ship{background:#e5f5ee;color:#0b5a3c}
+#wLog{display:grid;gap:.7cqw;font:.85em/1.35 "IBM Plex Mono",monospace}
+#wLog div{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:.8cqw;animation:rowin .5s}
+#wLog i{font-style:normal;border-radius:.4cqw;text-align:center;color:#fff;background:#5f6b76;font-weight:600;align-self:start;font-size:.85em;padding:.1em 0}
+#wLog i.ev{background:#e08a1e;color:#1b1206}#wLog i.ok{background:#12865a}#wLog i.sf{background:#0b5cab}#wLog i.no{background:#8c96a0}
+.sc.shot{padding:0;place-items:start stretch;background:#f1f2f4}
+.shotwrap{position:relative;width:100%;aspect-ratio:1440/735;overflow:hidden}
+.shotwrap img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hl{position:absolute;border:.4cqw solid #c71f37;border-radius:.8cqw;box-shadow:0 0 0 9999px rgba(20,21,23,.3);transition:all .6s}
+.strip{position:absolute;left:0;right:0;bottom:0;top:calc(100cqw*735/1440);display:flex;align-items:center;gap:1.4cqw;padding:0 2cqw;background:#1d1b18;color:#fff;font-size:clamp(11px,1.9cqw,16px)}
+.strip b{color:#ffd27a;flex:none}
+.rows{display:grid;gap:1.3cqw}
+.row{display:grid;grid-template-columns:8em minmax(0,1fr);gap:2cqw;border-bottom:.2cqw dashed #4a4f55;padding-bottom:1cqw;opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s}
+.row.show{opacity:1;transform:none}
+.row span{color:#ffd27a;font-weight:600}
+.row small{display:block;color:#b9b2a5}
+@container (max-width:560px){.row{grid-template-columns:5.5em minmax(0,1fr)}.row small,.pt small,.whB>.whC:last-child,.strip b{display:none}.whB{grid-template-columns:minmax(0,1fr)}.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* simulator */
+.sim{background:var(--steel);color:#efe8da}
+.sim h2{color:#fff}
+.sim .lede{color:#c9c1b2}
+.simg{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) minmax(0,320px);gap:22px;margin-top:22px;align-items:start}
+@media(max-width:1000px){.simg{grid-template-columns:minmax(0,1fr)}}
+.ctl{display:grid;gap:10px}
+.ctl button{min-height:56px;border-radius:8px;border:1px solid #4b5158;background:#33383e;color:#fff;cursor:pointer;text-align:left;padding:8px 12px;font-weight:600}
+.ctl button small{display:block;font-weight:400;color:#b9b2a5;font-size:13px}
+.ctl button:hover{border-color:#9aa3ad}
+.ctl button:disabled{opacity:.45;cursor:default}
+.ctl .pay{background:#1d7a4f;border-color:#1d7a4f}
+@media(max-width:1000px){.ctl{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
+.kitchen{display:grid;gap:14px}
+.railbox{position:relative;background:#1d2024;border-radius:10px;padding:16px 14px 14px;min-height:178px}
+.railbar{height:10px;border-radius:5px;background:linear-gradient(#d9dde2,#8a929b);margin-bottom:6px}
+.rl{font:600 13px "IBM Plex Mono",monospace;color:#9aa3ad;display:flex;justify-content:space-between;gap:10px;margin-bottom:6px}
+#rail{display:flex;gap:10px;flex-wrap:wrap;min-height:112px;align-items:flex-start}
+.st{width:84px;flex:none;background:#fffaf0;color:#1d1b18;padding:6px 8px 14px;font:12px/1.35 "IBM Plex Mono",monospace;border-radius:3px 3px 0 0;-webkit-mask:radial-gradient(4px at 50% 100%,#0000 96%,#000) 50%/10px 100%;mask:radial-gradient(4px at 50% 100%,#0000 96%,#000) 50%/10px 100%;animation:pin .45s ease-out;position:relative}
+.st b{display:block;font-size:15px}
+.st.void::after,.st.dup::after{content:"VOID";position:absolute;left:8px;top:28px;border:2px solid #c71f37;color:#c71f37;font:800 16px "Big Shoulders Display",sans-serif;padding:0 4px;transform:rotate(-12deg)}
+.st.dup::after{content:"DUPE";border-color:#0b5cab;color:#0b5cab}
+.st.gone{animation:take .6s ease-in forwards}
+@keyframes pin{from{transform:translateY(-26px) rotate(-6deg);opacity:0}}
+@keyframes take{to{transform:translate(60px,30px) rotate(8deg);opacity:0}}
+.cookrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.cook,.book{background:#1d2024;border-radius:10px;padding:12px 14px}
+.cook b,.book b{font:800 20px "Big Shoulders Display",sans-serif;color:#fff}
+.cook p,.book p{margin:4px 0 0;font-size:14px;color:#c9c1b2}
+.book .n{font:600 26px "IBM Plex Mono",monospace;color:#ffd27a}
+#cookSt.away{color:#ff8f9d}
+.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.counts div{background:#1d2024;border-radius:8px;padding:8px 10px}
+.counts span{display:block;font-size:13px;color:#9aa3ad}
+.counts b{font:600 22px "IBM Plex Mono",monospace}
+@media(max-width:520px){.counts{grid-template-columns:repeat(2,minmax(0,1fr))}.cookrow{grid-template-columns:minmax(0,1fr)}}
+#sLog{background:#15171a;border-radius:10px;padding:12px;font:13px/1.5 "IBM Plex Mono",monospace;max-height:430px;overflow:auto;display:grid;gap:6px;align-content:start}
+#sLog div{border-left:3px solid #4b5158;padding-left:8px;color:#d7d0c3;animation:pin .3s}
+#sLog div.sf{border-color:#7ab8ff}#sLog div.wh{border-color:#e08a1e}#sLog div.bad{border-color:#ff6b7d}
+#sLog em{font-style:normal;color:#8c96a0}
+/* cheat sheet, quiz */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px dashed var(--line);vertical-align:top}
+th{font:600 14px "IBM Plex Mono",monospace;color:var(--soft)}
+.scroll{overflow-x:auto}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-top:18px}
+.q p{margin:0 0 8px;font-weight:600}
+.opt{display:block;width:100%;text-align:left;min-height:44px;padding:9px 12px;margin-top:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--bg))}
+.opt.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--bg))}
+.fb{min-height:3em;margin-top:8px;font-size:15px;color:var(--soft)}
+.score{font-weight:600;margin-top:14px}
+details{margin-top:18px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+dialog{border:0;padding:0;background:none;max-width:min(560px,calc(100vw - 32px));width:100%;color:var(--ink)}
+dialog::backdrop{background:rgba(20,21,23,.55)}
+dialog .tkt{padding:18px 20px 28px}
+dialog p{margin:8px 0}
+.tag{display:inline-block;font:600 13px "IBM Plex Mono",monospace;padding:1px 8px;border-radius:4px;margin-right:6px}
+.t-k{background:#3a3f45;color:#fff}.t-s{background:#dbe8fb;color:#073c73}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px dashed var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.sc,.row,.ch,.hl,.cases button{transition:none}.st,.st.gone,#sLog div,.wt tr,#wLog div{animation:none}.st.gone{opacity:0}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band" style="padding-bottom:0">
+ <div class="wrap">
+  <div class="head">
+   <div>
+    <h1>Fire and Forget</h1>
+    <p class="lede">Salesforce sends a message and gets on with its work. Nobody waits for an answer. Here an order that becomes Paid tells the warehouse to ship it. Scroll the chapters and the stage plays along, or press Play. Click any station on the stage to see the Salesforce piece behind it.</p>
+   </div>
+   <div class="tkt order" aria-hidden="true"><div class="stub"><span>ORDER #177</span><span>PAID</span></div><b>1 &times; Shipment request</b><br>ORD-3001 &middot; Leaf &amp; Ladle<br>&#8377;2,400.00<br>Pattern 3 of 6 &middot; 2 min</div>
+  </div>
+  <div class="cases" id="mode" role="group" aria-label="What happens if: pick a case to replay">
+   <button class="tkt" data-m="normal" aria-pressed="true"><span class="stub"><span>CASE 1</span><span>201 &middot; live</span></span><b>All works</b><small>Ticket pinned, cook takes it in a second</small></button>
+   <button class="tkt" data-m="offline" aria-pressed="false"><span class="stub"><span>CASE 2</span><span>replay</span></span><b>Cook on break</b><small>Warehouse offline: catches up later</small></button>
+   <button class="tkt" data-m="rollback" aria-pressed="false"><span class="stub"><span>CASE 3</span><span>VOID</span></span><b>Bill voided</b><small>Save rolled back: no ticket at all</small></button>
+   <button class="tkt" data-m="duplicate" aria-pressed="false"><span class="stub"><span>CASE 4</span><span>dupe</span></span><b>Same ticket twice</b><small>Delivered again: ignored</small></button>
+  </div>
+ </div>
+</header>
+
+<main class="band">
+ <div class="wrap story">
+  <section class="player" aria-label="Explainer player">
+   <div class="stage" id="stage">
+    <svg viewBox="0 0 960 540" aria-hidden="true" font-family="Work Sans,sans-serif">
+     <defs>
+      <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e7ea"/><stop offset="1" stop-color="#8a929b"/></linearGradient>
+      <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#30353b"/><stop offset="1" stop-color="#23272c"/></linearGradient>
+      <g id="tkt"><rect x="-22" y="0" width="44" height="60" rx="2" fill="#fffaf0"/><path d="M-22 60q4 4 7 0t7 0 7 0 7 0 7 0 7 0" fill="#fffaf0"/><path d="M-16 24h32M-16 32h24M-16 40h28" stroke="#b8ad99" stroke-width="2"/><circle cx="0" cy="-2" r="3" fill="#8a929b"/></g>
+     </defs>
+     <rect width="960" height="270" fill="url(#wall)"/>
+     <path d="M0 62H960M0 124H960M0 186H960" stroke="#3a3f45" stroke-width="1"/>
+     <rect y="270" width="960" height="270" fill="#f6f1e6"/>
+     <text x="24" y="38" font-size="24" font-weight="800" font-family="Big Shoulders Display,sans-serif" fill="#efe6d6">In the kitchen</text>
+     <text x="24" y="304" font-size="24" font-weight="800" font-family="Big Shoulders Display,sans-serif" fill="#0b5cab">Salesforce &#8594; warehouse</text>
+     <!-- focus rings -->
+     <g fill="none" stroke="#7ab8ff" stroke-width="4">
+      <rect id="gt-cash" x="20" y="64" width="186" height="180" rx="14" opacity="0"/>
+      <rect id="gt-pub" x="222" y="76" width="110" height="168" rx="14" opacity="0"/>
+      <rect id="gt-bus" x="352" y="64" width="310" height="180" rx="14" opacity="0"/>
+      <rect id="gt-sub" x="672" y="58" width="134" height="186" rx="14" opacity="0"/>
+      <rect id="gt-note" x="814" y="88" width="136" height="156" rx="14" opacity="0"/>
+     </g>
+     <g fill="none" stroke="#0b5cab" stroke-width="4">
+      <rect id="gb-cash" x="16" y="318" width="194" height="160" rx="14" opacity="0"/>
+      <rect id="gb-pub" x="208" y="330" width="122" height="130" rx="14" opacity="0"/>
+      <rect id="gb-bus" x="342" y="330" width="318" height="130" rx="14" opacity="0"/>
+      <rect id="gb-sub" x="668" y="322" width="142" height="146" rx="14" opacity="0"/>
+      <rect id="gb-note" x="814" y="330" width="136" height="130" rx="14" opacity="0"/>
+     </g>
+     <!-- cashier -->
+     <rect x="30" y="178" width="166" height="60" rx="4" fill="#7a5034"/>
+     <rect x="30" y="178" width="166" height="8" fill="#94623f"/>
+     <rect x="54" y="146" width="62" height="34" rx="4" fill="#3d4248"/><rect x="60" y="151" width="50" height="18" rx="2" fill="#9fd8b8"/>
+     <circle cx="160" cy="114" r="15" fill="#6e4630"/>
+     <path d="M145 108q15-16 30 0z" fill="#2a1d14"/>
+     <rect x="144" y="131" width="32" height="48" rx="8" fill="#c71f37"/>
+     <text id="paidS" x="85" y="132" font-size="16" font-weight="800" font-family="Big Shoulders Display,sans-serif" text-anchor="middle" fill="#62d29c" opacity="0" transform="rotate(-8 85 132)">PAID</text>
+     <g id="bub" opacity="0"><rect x="40" y="66" width="104" height="30" rx="14" fill="#fffaf0"/><path d="M120 94l10 10 0-12z" fill="#fffaf0"/><text x="92" y="86" font-size="13" font-weight="600" text-anchor="middle" fill="#1d1b18">Next, please!</text></g>
+     <!-- tickets (drawn before the printer so they rise out of it) -->
+     <g id="tk0" opacity="0"><use href="#tkt"/><text id="tk0t" y="16" font-size="11" font-weight="600" text-anchor="middle" font-family="IBM Plex Mono,monospace" fill="#1d1b18">#177</text><g id="void0" opacity="0"><rect x="-21" y="22" width="42" height="18" rx="3" fill="none" stroke="#c71f37" stroke-width="2.5" transform="rotate(-12 0 31)"/><text y="36" font-size="13" font-weight="800" text-anchor="middle" font-family="Big Shoulders Display,sans-serif" fill="#c71f37" transform="rotate(-12 0 31)">VOID</text></g></g>
+     <g id="tk1" opacity="0"><use href="#tkt"/><text y="16" font-size="11" font-weight="600" text-anchor="middle" font-family="IBM Plex Mono,monospace" fill="#1d1b18">#178</text></g>
+     <g id="tk2" opacity="0"><use href="#tkt"/><text y="16" font-size="11" font-weight="600" text-anchor="middle" font-family="IBM Plex Mono,monospace" fill="#1d1b18">#179</text></g>
+     <g id="tk3" opacity="0"><use href="#tkt"/><text y="16" font-size="11" font-weight="600" text-anchor="middle" font-family="IBM Plex Mono,monospace" fill="#1d1b18">#177</text><g id="dup3" opacity="0"><rect x="-21" y="22" width="42" height="18" rx="3" fill="none" stroke="#0b5cab" stroke-width="2.5" transform="rotate(-12 0 31)"/><text y="36" font-size="13" font-weight="800" text-anchor="middle" font-family="Big Shoulders Display,sans-serif" fill="#0b5cab" transform="rotate(-12 0 31)">DUPE</text></g></g>
+     <!-- printer -->
+     <rect x="236" y="148" width="80" height="62" rx="8" fill="#4a5057"/>
+     <rect x="246" y="146" width="60" height="8" rx="3" fill="#15171a"/>
+     <circle id="pled" cx="302" cy="196" r="5" fill="#6b7178"/>
+     <rect x="244" y="210" width="64" height="26" rx="4" fill="#3a3f45"/>
+     <!-- rail -->
+     <rect x="360" y="90" width="292" height="10" rx="5" fill="url(#steel)"/>
+     <rect x="356" y="84" width="8" height="22" rx="2" fill="#8a929b"/><rect x="648" y="84" width="8" height="22" rx="2" fill="#8a929b"/>
+     <text x="506" y="210" font-size="13" text-anchor="middle" font-family="IBM Plex Mono,monospace" fill="#9aa3ad">kept 72 h &#183; numbered</text>
+     <!-- cook -->
+     <g id="chef">
+      <path d="M718 96q-8-22 10-22 6-12 18 0 18 0 10 22z" fill="#f7f7f5"/><rect x="720" y="94" width="30" height="10" fill="#e6e6e3"/>
+      <circle cx="735" cy="120" r="15" fill="#a26a45"/>
+      <rect x="717" y="136" width="36" height="58" rx="9" fill="#f7f7f5"/><path d="M735 140v50" stroke="#d6d6d2" stroke-width="2"/>
+      <rect x="721" y="194" width="11" height="40" fill="#2b2f33"/><rect x="738" y="194" width="11" height="40" fill="#2b2f33"/>
+     </g>
+     <g id="sign" opacity="0"><rect x="696" y="134" width="78" height="46" rx="4" fill="#fffaf0"/><text x="735" y="154" font-size="13" font-weight="800" text-anchor="middle" font-family="Big Shoulders Display,sans-serif" fill="#c71f37">ON BREAK</text><text x="735" y="171" font-size="11" text-anchor="middle" fill="#1d1b18">back soon</text><path d="M716 134l19-18 19 18" stroke="#9aa3ad" stroke-width="2" fill="none"/></g>
+     <path d="M792 206h26l-4 32h-18z" fill="#4a5057"/><rect x="789" y="201" width="32" height="6" rx="2" fill="#6b7178"/>
+     <!-- notebook -->
+     <g transform="rotate(-4 882 166)"><rect x="828" y="104" width="112" height="128" rx="4" fill="#fdf3d8"/><path d="M840 150h88M840 170h88M840 190h88M840 210h88" stroke="#e5d6b3"/><path d="M836 104v128" stroke="#e8a0a8" stroke-width="2"/>
+      <text x="884" y="128" font-size="11" font-weight="600" text-anchor="middle" font-family="IBM Plex Mono,monospace" fill="#655d52">LAST DONE</text>
+      <text id="nbT" x="884" y="166" font-size="28" font-weight="600" text-anchor="middle" font-family="IBM Plex Mono,monospace" fill="#1d1b18">#176</text>
+      <text id="nbS" x="884" y="196" font-size="11" text-anchor="middle" fill="#655d52">ignore repeats</text></g>
+     <!-- callback bell -->
+     <g id="bell" opacity="0"><rect x="-38" y="-13" width="76" height="26" rx="13" fill="#1d7a4f"/><text y="5" font-size="13" font-weight="700" text-anchor="middle" fill="#fff">SHIPPED</text></g>
+     <g font-size="15" font-weight="600" text-anchor="middle" fill="#d9d0c0">
+      <text x="113" y="260">Cashier</text><text x="276" y="260">Ticket printer</text><text x="506" y="260">Ticket rail</text><text x="735" y="260">Cook</text><text x="882" y="260">Notebook</text>
+     </g>
+     <!-- real lane: record -->
+     <rect x="24" y="326" width="178" height="124" rx="8" fill="#fff" stroke="#0b5cab" stroke-width="2"/>
+     <rect x="24" y="326" width="178" height="24" rx="8" fill="#0b5cab"/>
+     <text x="36" y="343" font-size="12" font-weight="600" fill="#fff">Customer Order</text>
+     <text x="36" y="370" font-size="12" font-family="IBM Plex Mono,monospace" fill="#1d1b18">ORD-3001</text>
+     <text x="36" y="390" font-size="11" fill="#655d52">Status</text><text id="recSt" x="104" y="390" font-size="12" font-weight="700" fill="#1d1b18">New</text>
+     <text x="36" y="410" font-size="11" fill="#655d52">Sent to warehouse</text><text id="sentT" x="36" y="428" font-size="12" font-family="IBM Plex Mono,monospace" fill="#1d1b18">&#8211;</text>
+     <text id="saveT" x="113" y="470" font-size="14" font-weight="700" text-anchor="middle" fill="#1d7a4f"></text>
+     <!-- trigger -->
+     <text x="270" y="342" font-size="11" text-anchor="middle" fill="#073c73" font-family="IBM Plex Mono,monospace">after update</text>
+     <rect x="218" y="350" width="104" height="84" rx="10" fill="#fff" stroke="#0b5cab" stroke-width="2"/>
+     <text x="270" y="378" font-size="12" text-anchor="middle" font-family="IBM Plex Mono,monospace" fill="#0b5cab">EventBus</text>
+     <text x="270" y="396" font-size="12" text-anchor="middle" font-family="IBM Plex Mono,monospace" fill="#0b5cab">.publish()</text>
+     <text id="pubT" x="270" y="420" font-size="11" text-anchor="middle" font-weight="600" fill="#655d52">after commit</text>
+     <text x="270" y="458" font-size="15" text-anchor="middle" font-weight="600" fill="#073c73">Apex trigger</text>
+     <!-- bus -->
+     <rect x="350" y="356" width="302" height="66" rx="33" fill="#e8eef7" stroke="#0b5cab" stroke-width="2"/>
+     <g font-size="12" font-family="IBM Plex Mono,monospace" text-anchor="middle" font-weight="600">
+      <rect id="bs0r" x="374" y="372" width="56" height="34" rx="6" fill="#fff" stroke="#0b5cab" opacity="0"/><text id="bs0" x="402" y="394" fill="#0b5cab" opacity="0">&#8230;177</text>
+      <rect id="bs1r" x="442" y="372" width="56" height="34" rx="6" fill="#fff" stroke="#0b5cab" opacity="0"/><text id="bs1" x="470" y="394" fill="#0b5cab" opacity="0">&#8230;178</text>
+      <rect id="bs2r" x="510" y="372" width="56" height="34" rx="6" fill="#fff" stroke="#0b5cab" opacity="0"/><text id="bs2" x="538" y="394" fill="#0b5cab" opacity="0">&#8230;179</text>
+     </g>
+     <text x="501" y="346" font-size="11" text-anchor="middle" fill="#073c73" font-family="IBM Plex Mono,monospace">Shipment_Request__e</text>
+     <text x="501" y="458" font-size="15" text-anchor="middle" font-weight="600" fill="#073c73">Event bus &#183; Replay IDs</text>
+     <!-- warehouse laptop -->
+     <rect x="682" y="336" width="116" height="80" rx="6" fill="#23303d"/>
+     <rect x="682" y="336" width="116" height="10" rx="3" fill="#e08a1e"/>
+     <text id="wh0" x="690" y="364" font-size="10.5" font-family="IBM Plex Mono,monospace" fill="#e8edf1"></text>
+     <text id="wh1" x="690" y="382" font-size="10.5" font-family="IBM Plex Mono,monospace" fill="#e8edf1"></text>
+     <text id="wh2" x="690" y="400" font-size="10.5" font-family="IBM Plex Mono,monospace" fill="#e8edf1"></text>
+     <text id="whOff" x="740" y="384" font-size="13" font-weight="700" text-anchor="middle" fill="#ff8f9d" opacity="0">OFFLINE</text>
+     <path d="M672 418h136l-8 10H680z" fill="#8a929b"/>
+     <text x="740" y="458" font-size="15" text-anchor="middle" font-weight="600" fill="#073c73">Warehouse app</text>
+     <!-- replay memo -->
+     <rect x="822" y="350" width="120" height="84" rx="8" fill="#fff" stroke="#0b5cab" stroke-width="2"/>
+     <text x="834" y="372" font-size="11" fill="#655d52">last Replay ID</text>
+     <text id="ridT" x="834" y="394" font-size="14" font-weight="600" font-family="IBM Plex Mono,monospace" fill="#1d1b18">67807176</text>
+     <text id="seenT" x="834" y="420" font-size="11" fill="#655d52">EventUuid seen: 0</text>
+     <text x="882" y="458" font-size="15" text-anchor="middle" font-weight="600" fill="#073c73">Saved state</text>
+     <!-- the travelling message -->
+     <path d="M80 506H900" stroke="#b9c9df" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
+     <g id="env" opacity="0"><rect x="-22" y="492" width="44" height="28" rx="4" fill="#fff" stroke="#0b5cab" stroke-width="2"/><path id="envF" d="M-22 492l22 14 22-14" stroke="#0b5cab" stroke-width="2" fill="none"/></g>
+     <text id="envL" x="0" y="486" font-size="13" text-anchor="middle" font-weight="600" fill="#073c73"></text>
+    </svg>
+    <button class="hot" data-k="cash" style="left:2.1%;top:11.9%;width:19.4%;height:33.3%" aria-label="Cashier: what is this?"></button>
+    <button class="hot" data-k="pub" style="left:23.1%;top:14.1%;width:11.5%;height:31.1%" aria-label="Ticket printer: what is this?"></button>
+    <button class="hot" data-k="bus" style="left:36.7%;top:11.9%;width:32.3%;height:33.3%" aria-label="Ticket rail: what is this?"></button>
+    <button class="hot" data-k="sub" style="left:70%;top:10.7%;width:14%;height:34.4%" aria-label="Cook: what is this?"></button>
+    <button class="hot" data-k="note" style="left:84.8%;top:16.3%;width:14.2%;height:28.9%" aria-label="Notebook: what is this?"></button>
+    <button class="hot" data-k="cash" style="left:1.7%;top:58.9%;width:20.2%;height:29.6%" aria-label="Customer Order: what is this?"></button>
+    <button class="hot" data-k="pub" style="left:21.7%;top:61.1%;width:12.7%;height:24.1%" aria-label="Apex trigger: what is this?"></button>
+    <button class="hot" data-k="bus" style="left:35.6%;top:61.1%;width:33.1%;height:24.1%" aria-label="Event bus: what is this?"></button>
+    <button class="hot" data-k="sub" style="left:69.6%;top:59.6%;width:14.8%;height:27%" aria-label="Warehouse app: what is this?"></button>
+    <button class="hot" data-k="note" style="left:84.8%;top:61.1%;width:14.2%;height:24.1%" aria-label="Saved state: what is this?"></button>
+
+    <div class="sc" id="sc1"><div class="in" style="text-align:center">Salesforce integration patterns &middot; Pattern 3<div class="big">Fire and Forget</div>Send it. Don't wait.</div></div>
+    <div class="sc" id="sc2"><div class="in"><h4>Who waits?</h4><div class="two">
+     <div class="pt"><div class="ps"><span>PATTERN 1</span><span>waits</span></div><b>Request and Reply</b>Salesforce asks and waits for the answer. The user waits too.<small>Callout &rarr; 200 OK &rarr; show result</small></div>
+     <div class="pt win"><div class="ps"><span>PATTERN 3</span><span>no wait</span></div><b>Fire and Forget</b>Salesforce sends a message and carries on. Someone else does the work.<small>Publish &rarr; Saved &rarr; next customer</small></div>
+    </div></div></div>
+    <div class="sc" id="sc3"><div class="in"><h4>The scenario</h4><div class="two">
+     <div class="pt"><div class="ps"><span>TODAY</span><span class="stamp">SLOW</span></div>A rep marks an order Paid, then emails the warehouse. Emails get missed. Shipments start late.</div>
+     <div class="pt"><div class="ps"><span>WITH THE PATTERN</span><span class="stamp g">AUTO</span></div>Status = Paid fires a <span class="mono">Shipment_Request__e</span> event. The warehouse is listening and ships.</div>
+    </div></div></div>
+    <div class="sc" id="sc4"><div class="in"><h4>Ways to fire a message</h4><div class="four">
+     <div class="pt win"><b>Platform Event</b><small>Receiver subscribes. Replay for 72 h. Our choice.</small></div>
+     <div class="pt"><b>Outbound Message</b><small>No code. SOAP push to a URL, retries 24 h.</small></div>
+     <div class="pt"><b>Queueable callout</b><small>Apex calls a REST API in the background. Retries are yours.</small></div>
+     <div class="pt"><b>Change Data Capture</b><small>Every change to a record. Pattern 4.</small></div>
+    </div></div></div>
+    <div class="sc" id="sc5"><div class="in"><h4>On the menu</h4><ol class="list two" style="padding-left:1.2em">
+     <li>The ticket rail analogy</li><li>Publish after commit</li><li>Replay IDs and the event bus</li><li>The subscriber and its notebook</li><li>What breaks, and the fixes</li><li>A real run against intdev</li></ol></div></div>
+    <div class="sc" id="sc6"><div class="in"><h4>When it breaks</h4><div class="four" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+     <div class="pt"><div class="ps"><span>RECEIVER OFFLINE</span><span>replay</span></div>Subscribe from your last Replay ID. Missed events come in order.</div>
+     <div class="pt"><div class="ps"><span>SAVE ROLLS BACK</span><span class="stamp">VOID</span></div>Publish After Commit: the event never leaves.</div>
+     <div class="pt"><div class="ps"><span>SAME EVENT TWICE</span><span>dupe</span></div>At-least-once delivery. Ignore by EventUuid or business key.</div>
+     <div class="pt"><div class="ps"><span>PUBLISH REFUSED</span><span>limits</span></div>Check each <span class="mono">SaveResult</span>. Log it, alert someone.</div>
+    </div></div></div>
+    <div class="sc" id="sc7"><div class="in"><h4>Pick the tool by the receiver</h4><div class="rows" style="opacity:1">
+     <div class="row show"><span>Can subscribe</span><div>Platform Event<small>CometD or Pub/Sub API, Apex trigger, or Flow</small></div></div>
+     <div class="row show"><span>SOAP endpoint</span><div>Outbound Message<small>No code, built-in 24 h retries, needs a public URL</small></div></div>
+     <div class="row show"><span>REST API</span><div>Queueable callout<small>Your own retries and error log</small></div></div>
+     <div class="row show"><span>Every change</span><div>Change Data Capture<small>Next pattern: event-driven updates</small></div></div>
+    </div></div></div>
+    <div class="sc" id="sc8"><div class="in"><h4>Three rules for the receiver</h4><div class="four" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+     <div class="pt"><div class="ps"><span>1</span><span>notebook</span></div><b>Save your Replay ID</b>after each event you finish.</div>
+     <div class="pt"><div class="ps"><span>2</span><span>dupe</span></div><b>Ignore repeats</b>Same event twice, same result once.</div>
+     <div class="pt"><div class="ps"><span>3</span><span>bell</span></div><b>Call back</b>if Salesforce must know the outcome.</div>
+    </div></div></div>
+    <div class="sc wh" id="scW">
+     <div class="whH"><b>SwiftPack Warehouse</b><span>Pick list</span><span class="pl"><i class="dot" id="wDot"></i><span id="wSt">Listening to Salesforce</span></span></div>
+     <div class="whB">
+      <div class="whC"><h5>Pick list</h5><table class="wt"><thead><tr><th>Order</th><th>Customer</th><th>Arrived</th><th>Status</th></tr></thead><tbody id="wRows"></tbody></table></div>
+      <div class="whC"><h5>Integration log</h5><div id="wLog"></div></div>
+     </div>
+    </div>
+    <div class="sc shot" id="scB"><div class="shotwrap"><img src="demo/01-warehouse.jpg" alt="Screenshot of the real SwiftPack Warehouse app with three shipment requests from Salesforce"><div class="hl" id="shotHl"></div></div><div class="strip"><b>Real screenshot</b><span id="shotLbl"></span></div></div>
+    <div class="sc" id="scA"><div class="in"><h4>Proof in Salesforce</h4><div class="rows">
+     <div class="row" data-at="106"><span>Query</span><div class="mono">SELECT Order_Number__c, Status__c, Sent_To_Warehouse__c FROM Customer_Order__c</div></div>
+     <div class="row" data-at="107.5"><span>ORD-3001</span><div>Shipped &middot; sent 15:41:00<small>Shipped was written by the warehouse's own call back: PATCH, 200</small></div></div>
+     <div class="row" data-at="109.5"><span>ORD-2002</span><div>Paid &middot; sent 15:41:14<small>Saved while the warehouse was offline, delivered 10 s later on reconnect</small></div></div>
+     <div class="row" data-at="111.5"><span>ORD-1001</span><div>Paid, then rolled back &middot; Sent To Warehouse empty<small>No event ever left Salesforce</small></div></div>
+     <div class="row" data-at="114"><span>Apex tests</span><div>5 of 5 pass<small>200 orders in one save: one publish call, 200 events</small></div></div>
+    </div></div></div>
+   </div>
+   <p class="cap" id="cap" aria-live="polite">Press Play, or scroll the chapters.</p>
+   <div class="bar">
+    <button class="btn pri" id="play" aria-label="Play">Play</button>
+    <div class="track"><div class="rail"></div><div class="fill" id="fill"></div><div id="ticks"></div><input type="range" id="seek" min="0" max="120" step="0.1" value="0" aria-label="Seek"></div>
+    <span class="time" id="time">0:00 / 2:00</span>
+   </div>
+   <p class="note">Captions only. Space plays or pauses, arrows skip 5 seconds.</p>
+  </section>
+
+  <div class="chapters" id="chapters"></div>
+ </div>
+</main>
+
+<section class="band sim" id="simSec">
+ <div class="wrap">
+  <h2>Run the kitchen yourself</h2>
+  <p class="lede">Every button is a real situation. The log on the right shows what Salesforce and the warehouse would do.</p>
+  <div class="simg">
+   <div class="ctl">
+    <button class="pay" id="sPay">Customer pays<small>Order set to Paid and saved</small></button>
+    <button id="sVoid">Void the bill<small>Save fails and rolls back</small></button>
+    <button id="sBreak">Cook goes on break<small>Warehouse offline</small></button>
+    <button id="sDup">Deliver a ticket again<small>At-least-once delivery</small></button>
+    <button id="sReset">Reset the kitchen<small>Start from ticket #180</small></button>
+   </div>
+   <div class="kitchen">
+    <div class="railbox"><div class="rl"><span>Ticket rail = event bus</span><span id="rWait">0 waiting</span></div><div class="railbar"></div><div id="rail"></div></div>
+    <div class="cookrow">
+     <div class="cook"><b>Cook</b><p id="cookSt">At the pass, taking tickets as they land.</p></div>
+     <div class="book"><b>Notebook</b><p>Last done <span class="n" id="bookN">#179</span></p></div>
+    </div>
+    <div class="counts"><div><span>Published</span><b id="cPub">0</b></div><div><span>Delivered</span><b id="cDel">0</b></div><div><span>Ignored</span><b id="cIgn">0</b></div><div><span>Never sent</span><b id="cVoid">0</b></div></div>
+   </div>
+   <div id="sLog" aria-live="polite"></div>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Cheat sheet: ticket rail to Salesforce</h2>
+  <div class="scroll" style="margin-top:14px">
+   <table class="stack">
+    <thead><tr><th>In the kitchen</th><th>In Salesforce</th><th>In our project</th></tr></thead>
+    <tbody id="cheat"></tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="quizSec" style="padding-top:0">
+ <div class="wrap">
+  <h2>Quick check: 4 tickets</h2>
+  <div class="quiz" id="quiz"></div>
+  <p class="score" id="score" aria-live="polite"></p>
+  <details><summary>Read the full transcript</summary><div id="trans"></div></details>
+ </div>
+</section>
+
+<dialog id="dlg"><div class="tkt"><div class="stub"><span id="dK">STATION</span><button class="btn" id="dX" style="min-height:32px;padding:0 10px">Close</button></div><h3 id="dT"></h3><div id="dB"></div></div></dialog>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const el = id => document.getElementById(id);
+const DUR = 120, P = 22;
+const BASE = [
+ [0,4,"Salesforce integration patterns. Pattern 3: Fire and Forget."],
+ [4,9,"Request and Reply waits for an answer. Fire and Forget sends a message and gets on with its work."],
+ [9,14,"Our scenario: when an order is Paid, the warehouse must ship it. Today someone emails the warehouse."],
+ [14,18,"Salesforce has a few ways to fire a message. We use a Platform Event, and compare the others."],
+ [18,22,"You'll see the analogy, publish after commit, the event bus, the subscriber, what breaks, and a real run."],
+ [22,26,"Think of a busy kitchen. The cashier never walks an order to the cook. A ticket goes on the rail."],
+ [26,30,"A customer pays. In Salesforce, a user sets the order's Status to Paid and saves."],
+ [30,34,"The printer prints a ticket. Our trigger calls EventBus.publish with a Shipment Request event."],
+ [34,38,"The ticket is pinned only when the bill is settled: Publish After Commit. On the bus it gets a number, the Replay ID."],
+ [38,42,"The cashier is already serving the next customer. The user sees Saved. Salesforce doesn't wait."],
+ [42,47,"The cook takes the ticket. The warehouse is subscribed over the Streaming API, so it arrives in about a second."],
+ [47,52,"The cook writes the number in a notebook. The warehouse saves the Replay ID and the event's ID."],
+ [52,56,"No answer goes back. Salesforce only knows it sent the ticket: Sent To Warehouse."],
+ [56,64,"When the parcel ships, the cook rings the bell. The warehouse makes its own call: Status Shipped. That's Remote Call-In."],
+ [64,70,"What can break? A cook on break, a voided bill, a ticket delivered twice, a refused publish. Each has an answer."],
+ [70,76,"Pick the tool by the receiver. Can it subscribe? Platform Event. Only a SOAP endpoint? Outbound Message. A REST API? Queueable callout."],
+ [76,82,"Three rules for any receiver: save your Replay ID, ignore repeats, and call back if Salesforce must know."],
+ [82,87,"Now the real thing: SwiftPack Warehouse, listening to intdev. Subscribed for new events."],
+ [87,91,"In Salesforce, ORD-3001 becomes Paid. A second later it's on the pick list, Replay ID 67807177."],
+ [91,95,"The warehouse goes offline. ORD-2002 and ORD-3002 are paid meanwhile. Salesforce saves both without waiting."],
+ [95,98,"Back online, it subscribes from 67807177, and Salesforce sends the two it missed."],
+ [98,101,"Replay everything kept: all three events come again, and all three are ignored. Then Pack and ship ORD-3001: 200."],
+ [101,106,"This is the real warehouse app. The first order arrived live. The other two caught up after offline."],
+ [106,111,"In Salesforce, ORD-3001 is Shipped, set by the warehouse's own call. Sent To Warehouse shows when we fired."],
+ [111,116,"The rolled-back order has no Sent To Warehouse time. No event ever left. All 5 Apex tests pass."],
+ [116,120,"That's Fire and Forget: publish after commit, replay what you missed, ignore repeats. Next: event-driven updates."]
+];
+const ALT = {
+ offline:{12:"This time the cook is on a break. The warehouse is offline.",16:"The cashier doesn't wait. Two more customers pay: tickets 178 and 179 join the rail.",20:"Salesforce saves every order. The events wait on the bus, kept for 72 hours.",25:"The cook comes back and opens the notebook: last done, 176.",30:"So the warehouse subscribes from that Replay ID, and gets 177, 178 and 179, in order.",34:"Nothing lost, nothing for Salesforce to retry. The receiver catches up by itself."},
+ rollback:{8:"This bill gets voided. The trigger has already called publish...",12:"...but the save rolls back. With Publish After Commit, the ticket is torn up.",16:"Nothing reaches the rail. The cook never hears of this order. No ghost shipment.",20:"With Publish Immediately, the event would leave anyway. Keep that for logging.",25:"So Publish After Commit is right for anything that starts real work.",30:"The user sees the error. There is nothing to clean up at the warehouse."},
+ duplicate:{16:"Delivery is at least once. Now and then, the same ticket arrives twice.",20:"The cook takes ticket 177 and starts the work.",25:"Then ticket 177 turns up again, after a reconnect or a replay.",30:"The notebook says 177 is done, so the copy goes in the bin. The warehouse checks the event's ID.",34:"The rule: the receiver must be idempotent. Same message twice, same result once."}
+};
+const CH = [
+ {t:0,end:22,s:"0:00",h:"Send it. Don't wait.",b:"<p>In <b>Request and Reply</b>, Salesforce asks and waits. In <b>Fire and Forget</b>, it sends a message and carries on. The receiver does the work in its own time.</p><p>Our case: when a Customer Order becomes <b>Paid</b>, the warehouse must ship it. The user's save must never depend on the warehouse being up.</p>"},
+ {t:22,end:26,s:"0:22",h:"The ticket rail",b:"<p>A kitchen is the perfect model. The cashier prints a numbered ticket, pins it on the rail and serves the next customer. The cook takes tickets when ready and notes the last one done.</p>"},
+ {t:26,end:30,s:"0:26",h:"A customer pays",b:"<p>A user sets <code>Status__c = 'Paid'</code> and saves, by hand, by Flow, or through the OMS API from pattern 2. <code>CustomerOrderTrigger</code> fires on insert and update.</p>"},
+ {t:30,end:34,s:"0:30",h:"The ticket prints",b:"<p>The handler builds one event per order that <i>became</i> Paid and publishes them in one call, so a 200-record save is one publish.</p><pre>List&lt;Database.SaveResult&gt; rs =\n    EventBus.publish(events);\n// isSuccess() = accepted for delivery,\n// not \"the warehouse got it\"</pre>"},
+ {t:34,end:42,s:"0:34",h:"Pinned only when the bill is settled",b:"<p>The event is set to <b>Publish After Commit</b>. It waits for the order save to commit. If the save rolls back, the event is thrown away.</p><p>On the bus each event gets a rising <b>Replay ID</b> and is kept for 72 hours. Meanwhile the user already sees Saved.</p>"},
+ {t:42,end:47,s:"0:42",h:"The cook takes it",b:"<p>The warehouse connects <b>out</b> to Salesforce and subscribes to <code>/event/Shipment_Request__e</code> over the Streaming API (CometD). Salesforce holds a long poll open and answers the moment an event lands.</p><p>No public URL, no firewall hole at the warehouse.</p>"},
+ {t:47,end:52,s:"0:47",h:"The notebook",b:"<p>After each event, the warehouse saves its <b>Replay ID</b> and the event's <code>EventUuid</code>. The Replay ID says where to resume. The EventUuid spots repeats.</p>"},
+ {t:52,end:64,s:"0:52",h:"No reply, by design",b:"<p>Salesforce knows only that it sent the request: <code>Sent_To_Warehouse__c</code>. It never learns the result from the event.</p><p>When the parcel ships, the warehouse calls Salesforce itself and sets Status to Shipped. That's Remote Call-In, pattern 2, as a separate call.</p>"},
+ {t:64,end:70,s:"1:04",h:"When it breaks",b:"<p>Replay each case on the stage:</p><p><button class=\"go\" data-m=\"offline\">Cook on break</button> <button class=\"go\" data-m=\"rollback\">Bill voided</button> <button class=\"go\" data-m=\"duplicate\">Same ticket twice</button></p><p>A refused publish, such as a hit allocation limit, shows up only in the <code>SaveResult</code>. Log it.</p>"},
+ {t:70,end:82,s:"1:10",h:"Pick the right tool",b:"<table class=\"mini\"><tr><td>Receiver can subscribe</td><td class=\"yes\">Platform Event</td></tr><tr><td>Only a SOAP endpoint, no code</td><td>Outbound Message</td></tr><tr><td>A REST API</td><td>Queueable callout + your own retries</td></tr><tr><td>Wants every change</td><td>Change Data Capture</td></tr></table><p>Then the three receiver rules: save the Replay ID, ignore repeats, call back if Salesforce must know.</p>"},
+ {t:82,end:120,s:"1:22",h:"The real run in intdev",b:"<p>A replay of our test against the org, with the real Replay IDs and times, then a screenshot of the running SwiftPack Warehouse app and the proof in Salesforce.</p><p>Run it yourself: <code>python3 patterns/03-fire-and-forget/warehouse-app/server.py</code>, then set an order to Paid.</p>"}
+];
+const SCENES = [["sc1",0,4],["sc2",4,9],["sc3",9,14],["sc4",14,18],["sc5",18,22],["sc6",64,70],["sc7",70,76],["sc8",76,82],["scW",82,101],["scB",101,106],["scA",106,DUR+1]];
+const SHOTS = [[101,[2.9,53.6,59.3,11.8],"ORD-3001 arrived live, one second after it was saved"],[103.5,[2.9,30.9,59.3,23.2],"ORD-3002 and ORD-2002: caught up after the warehouse was offline"]];
+const WROWS = [
+ [88.5,"ORD-3001","Leaf &amp; Ladle","live","Live","15:41:01 &middot; replay &#8230;177"],
+ [96,"ORD-2002","Chai Point Koramangala","cu","Caught up","15:41:24 &middot; replay &#8230;178"],
+ [96.4,"ORD-3002","Brew Room, HSR Layout","cu","Caught up","15:41:24 &middot; replay &#8230;179"]
+];
+const WLOG = [
+ [83,"ok","SUBSCRIBE","from -1: new events only"],
+ [88.5,"ev","EVENT","ORD-3001 &middot; Replay ID 67807177 &middot; added"],
+ [91,"no","OFFLINE","last processed 67807177"],
+ [92.5,"sf","SALESFORCE","ORD-2002, ORD-3002 &rarr; Paid &middot; saved, nobody waiting"],
+ [95,"ok","SUBSCRIBE","from 67807177: everything after it"],
+ [96,"ev","EVENT","ORD-2002 &middot; &#8230;178 &middot; caught up"],
+ [96.4,"ev","EVENT","ORD-3002 &middot; &#8230;179 &middot; caught up"],
+ [98,"ok","SUBSCRIBE","from -2: all events kept"],
+ [98.6,"no","IGNORED","&#8230;177, &#8230;178, &#8230;179: already processed"],
+ [100,"sf","PATCH 200","ORD-3001 Status = Shipped"]
+];
+const INFO = {
+ cash:{k:"STATION 1",t:"Cashier = the order save",r:"A customer pays. The cashier prints a ticket and turns to the next customer.",s:"A user (or Flow, or an API) sets Status to Paid. The trigger stamps Sent_To_Warehouse__c in before update and publishes in after update. The save finishes in milliseconds, whatever the warehouse is doing.",c:"trigger CustomerOrderTrigger on Customer_Order__c\n    (before insert, before update,\n     after insert, after update) {\n  if (Trigger.isBefore) ShipmentRequestPublisher.stamp(...);\n  else                  ShipmentRequestPublisher.publish(...);\n}"},
+ pub:{k:"STATION 2",t:"Ticket printer = EventBus.publish",r:"A voided bill never gets its ticket pinned.",s:"Shipment_Request__e is a high-volume platform event with Publish After Commit. publish() queues it; it leaves only if the transaction commits. Check every SaveResult: success means accepted, not received.",c:"events.add(new Shipment_Request__e(\n  Order_Id__c = o.Id,\n  Order_Number__c = o.Order_Number__c,\n  Customer_Name__c = acc.Name,\n  Amount__c = o.Amount__c,\n  Requested_At__c = o.Sent_To_Warehouse__c));\nList<Database.SaveResult> rs = EventBus.publish(events);"},
+ bus:{k:"STATION 3",t:"Ticket rail = the event bus",r:"Tickets hang in order, each with a number. They stay up for a while even after the cook reads them.",s:"Every event gets an increasing Replay ID and is kept for 72 hours. Every subscriber gets its own copy. A subscriber can start from -1 (new only), -2 (all kept) or a saved Replay ID.",c:"/event/Shipment_Request__e\n  replayId 67807177  ORD-3001\n  replayId 67807178  ORD-2002\n  replayId 67807179  ORD-3002\n\nsubscribe from -1 | -2 | 67807177"},
+ sub:{k:"STATION 4",t:"Cook = the warehouse subscriber",r:"The cook watches the rail and takes tickets when ready. A cook on break misses nothing: the tickets wait.",s:"warehouse-app/server.py logs in with OAuth, then handshakes, subscribes and long-polls /cometd/68.0. Other subscribers could be the Pub/Sub API (gRPC), an Apex trigger on the event, or a platform-event-triggered Flow.",c:"POST /cometd/68.0  /meta/handshake\nPOST /cometd/68.0  /meta/subscribe\n  { \"subscription\": \"/event/Shipment_Request__e\",\n    \"ext\": { \"replay\": { \"/event/...\": 67807177 } } }\nPOST /cometd/68.0  /meta/connect   (held up to 110 s)"},
+ note:{k:"STATION 5",t:"Notebook = saved Replay ID + EventUuid",r:"The cook writes down the last ticket done, and bins a ticket already cooked.",s:"After each event the warehouse saves the Replay ID (where to resume) and the EventUuid (to spot repeats). A second Paid for the same order number is also not packed twice.",c:"if uuid in db[\"seen\"]:\n    ignore()            # same event again\nelif order already on the pick list:\n    ignore()            # second request\nelse:\n    add_to_pick_list()\ndb[\"replayId\"] = replay_id"}
+};
+const CHEAT = [
+ ["Customer pays","Order saved with Status = Paid","Customer_Order__c, CustomerOrderTrigger"],
+ ["Ticket printer","EventBus.publish()","ShipmentRequestPublisher"],
+ ["Pinned only when the bill is settled","Publish After Commit","Shipment_Request__e setting"],
+ ["Ticket number","Replay ID","67807177, 67807178, ..."],
+ ["The rail keeps tickets","Event bus keeps events 72 hours","High-volume platform event"],
+ ["Cook watches the rail","Subscriber: CometD, Pub/Sub API, Apex trigger or Flow","warehouse-app/server.py"],
+ ["Cook's notebook","Saved Replay ID + EventUuid","warehouse-app/data/warehouse.json"],
+ ["Cashier never waits","No reply. Only a sent time","Sent_To_Warehouse__c"],
+ ["Cook rings the bell","Receiver calls back: Remote Call-In","PATCH .../Order_Number__c/ORD-3001"]
+];
+const QUIZ = [
+ {q:"The trigger publishes, then the order save rolls back. What does the warehouse get?",o:["The event, so it ships anyway","Nothing: Publish After Commit drops it","An error event"],a:1,e:"With Publish After Commit the event leaves only when the transaction commits. No ghost shipments."},
+ {q:"The warehouse was offline for two hours. How does it get what it missed?",o:["Salesforce retries every minute","Subscribe from its last saved Replay ID","It can't: events are lost"],a:1,e:"Events stay on the bus for 72 hours. Resume from the saved Replay ID and they arrive in order."},
+ {q:"The same Shipment Request arrives twice. Whose job is it to avoid shipping twice?",o:["Salesforce never sends twice","The receiver: ignore by EventUuid or order number","The user who saved the order"],a:1,e:"Delivery is at least once. The receiver must be idempotent."},
+ {q:"Salesforce must show when the parcel shipped. How does it find out?",o:["From the publish() result","The warehouse calls Salesforce back","The event waits for a reply"],a:1,e:"Fire and forget has no reply. The receiver makes its own call: Remote Call-In."}
+];
+
+let gt = 0, playing = false, last = 0, mode = "normal", capIdx = -1, stopAt = null, userScrolled = false;
+const fmt = s => Math.floor(s/60) + ":" + String(Math.floor(s%60)).padStart(2,"0");
+const clamp = p => Math.max(0,Math.min(1,p));
+const ease = p => { p = clamp(p); return p<.5 ? 2*p*p : 1-((-2*p+2)**2)/2; };
+const set = (id,a,v) => el(id).setAttribute(a,v);
+const caption = i => { const c = BASE[i]; return (ALT[mode] && ALT[mode][c[0]-P]) || c[2]; };
+function kf(list,t) {
+ if (t <= list[0][0]) return list[0].slice(1);
+ for (let i = 1; i < list.length; i++) if (t < list[i][0]) { const a = list[i-1], b = list[i], p = ease((t-a[0])/(b[0]-a[0])); return [a[1]+(b[1]-a[1])*p, a[2]+(b[2]-a[2])*p, a[3]+(b[3]-a[3])*p]; }
+ return list[list.length-1].slice(1);
+}
+const HIDE = [[0,0,0,0]];
+const RISE = [[8,276,150,0],[8.3,276,150,1],[10,276,96,1]];
+const KF = {
+ normal:{tk0:[...RISE,[12,276,96,1],[14,400,100,1],[20,400,100,1],[23,700,140,1],[28,700,140,1],[29,700,140,0]]},
+ rollback:{tk0:[...RISE,[14,276,96,1],[16,276,170,0]]},
+ duplicate:{tk0:[...RISE,[12,276,96,1],[14,400,100,1],[20,400,100,1],[23,700,140,1],[24.5,700,140,1],[25,700,140,0]],tk3:[[24.5,400,60,0],[25,400,100,1],[26,400,100,1],[28,700,140,1],[30,700,140,1],[31.5,806,186,1],[32.5,806,200,0]]},
+ offline:{tk0:[...RISE,[12,276,96,1],[14,400,100,1],[29,400,100,1],[30.5,700,140,1],[31,700,140,0]],tk1:[[15,276,150,0],[15.3,276,150,1],[16,276,96,1],[17,470,100,1],[30.5,470,100,1],[32,700,140,1],[32.5,700,140,0]],tk2:[[19,276,150,0],[19.3,276,150,1],[20,276,96,1],[21,540,100,1],[32,540,100,1],[33.5,700,140,1],[34,700,140,0]]}
+};
+function active(t) {
+ if (t >= 4 && t < 8) return "cash";
+ if (t >= 8 && t < 12) return "pub";
+ if (mode === "rollback") return t >= 12 && t < 20 ? "pub" : t >= 20 && t < 34 ? "cash" : "";
+ if (t >= 12 && t < 16) return "bus";
+ if (t >= 16 && t < 20) return mode === "offline" ? "bus" : "cash";
+ if (mode === "offline") return t >= 20 && t < 25 ? "bus" : t >= 25 && t < 30 ? "note" : t >= 30 && t < 34 ? "sub" : "";
+ if (t >= 20 && t < 25) return "sub";
+ if (t >= 25 && t < 30) return mode === "duplicate" ? "sub" : "note";
+ if (mode === "duplicate") return t >= 30 && t < 34 ? "note" : "";
+ if (t >= 30 && t < 34) return "cash";
+ if (t >= 34 && t < 42) return "sub";
+ return "";
+}
+function envState(t) {
+ const x0 = kf(KF[mode].tk0,t)[0];
+ if (mode === "rollback") return t >= 8 && t < 12 ? [x0,"publish() · queued",0] : t >= 12 && t < 18 ? [276,"rolled back · discarded",2] : null;
+ if (t >= 8 && t < 12) return [x0,"publish() · queued",0];
+ if (t >= 12 && t < 14) return [x0,"commit → Replay ID …177",0];
+ if (mode === "offline") return t >= 14 && t < 25 ? [470,"waiting on the bus · 72 h",0] : t >= 25 && t < 30 ? [520,"subscribe from …176",0] : t >= 30 && t < 34 ? [kf(KF.offline.tk1,t)[0],"…177 …178 …179 replayed",1] : null;
+ if (t >= 14 && t < 20) return [400,"on the bus",0];
+ if (t >= 20 && t < 23) return [x0,"CometD push",0];
+ if (t >= 23 && t < 25) return [740,"saved …177",1];
+ if (mode === "duplicate") return t >= 25 && t < 28 ? [kf(KF.duplicate.tk3,t)[0],"…177 again",0] : t >= 28 && t < 32 ? [740,"seen before → ignored",2] : null;
+ if (t >= 34 && t < 42) return [740 - 630*ease((t-35)/5),t < 40 ? "PATCH Status = Shipped" : "200 OK",1];
+ return null;
+}
+function renderStage() {
+ const t = gt - P, off = mode === "offline", rb = mode === "rollback", dp = mode === "duplicate";
+ for (const id of ["tk0","tk1","tk2","tk3"]) { const k = (KF[mode][id]) || HIDE, [x,y,o] = kf(k,t); set(id,"transform",`translate(${x.toFixed(1)} ${y.toFixed(1)})`); set(id,"opacity", t < 0 ? 0 : o.toFixed(2)); }
+ set("void0","opacity", rb && t >= 12 ? 1 : 0);
+ set("dup3","opacity", dp && t >= 29 ? 1 : 0);
+ set("pled","fill", t >= 8 && t < 11 ? "#62d29c" : "#6b7178");
+ const paid = el("paidS"); paid.textContent = rb && t >= 12 ? "VOID" : "PAID"; paid.setAttribute("fill", rb && t >= 12 ? "#ff6b7d" : "#62d29c"); paid.setAttribute("opacity", t >= 5 && t < 44 ? 1 : 0);
+ set("bub","opacity", !rb && t >= 16 && t < 22 ? 1 : 0);
+ const away = off && t >= 12 && t < 25;
+ set("chef","opacity", away ? 0 : 1); set("sign","opacity", away ? 1 : 0);
+ el("nbT").textContent = off ? (t < 31 ? "#176" : t < 32.5 ? "#177" : t < 34 ? "#178" : "#179") : !rb && t >= 25 ? "#177" : "#176";
+ const bp = ease((t-35)/5);
+ set("bell","opacity", mode === "normal" && t >= 34.5 && t < 42 ? 1 : 0);
+ set("bell","transform",`translate(${735 - 590*bp} ${226 - Math.sin(Math.PI*bp)*30})`);
+ // real lane
+ const st = el("recSt");
+ st.textContent = t < 5 ? "New" : rb && t >= 12 ? "New (rolled back)" : mode === "normal" && t >= 41 ? "Shipped" : "Paid";
+ st.setAttribute("fill", rb && t >= 12 ? "#c71f37" : mode === "normal" && t >= 41 ? "#1d7a4f" : "#1d1b18");
+ el("sentT").textContent = !rb && t >= 12 ? "15:41:00" : "–";
+ const sv = el("saveT"); sv.textContent = t >= 12.5 && t < 34 ? (rb ? "✗ Save rolled back" : "✓ Saved · user moves on") : ""; sv.setAttribute("fill", rb ? "#c71f37" : "#1d7a4f");
+ el("pubT").textContent = t >= 8 && t < 12 ? "queued..." : rb && t >= 12 && t < 20 ? "discarded" : "after commit";
+ const slot = (i,on) => { set("bs"+i,"opacity", on ? 1 : 0); set("bs"+i+"r","opacity", on ? 1 : 0); };
+ slot(0, !rb && t >= 13); slot(1, off && t >= 17); slot(2, off && t >= 21);
+ const lines = off ? [t >= 31 ? "ORD-3001 pick" : "", t >= 32.5 ? "ORD-2002 pick" : "", t >= 34 ? "ORD-3002 pick" : ""]
+  : rb ? ["","",""] : [t >= 23 ? "ORD-3001 pick" : "", dp && t >= 29 ? "…177 ignored" : "", ""];
+ lines.forEach((s,i) => el("wh"+i).textContent = s);
+ set("wh1","fill", dp ? "#ff8f9d" : "#e8edf1");
+ set("whOff","opacity", away ? 1 : 0);
+ el("ridT").textContent = off ? (t < 31 ? "67807176" : t < 32.5 ? "67807177" : t < 34 ? "67807178" : "67807179") : !rb && t >= 24 ? "67807177" : "67807176";
+ el("seenT").textContent = "EventUuid seen: " + (off ? (t < 31 ? 0 : t < 32.5 ? 1 : t < 34 ? 2 : 3) : !rb && t >= 24 ? 1 : 0) + (dp && t >= 29 ? " · dupe!" : "");
+ const e = envState(t);
+ set("env","opacity", e ? 1 : 0); set("envL","opacity", e ? 1 : 0);
+ if (e) { set("env","transform",`translate(${e[0].toFixed(1)} 0)`); set("envL","x", Math.max(90,Math.min(870,e[0])).toFixed(1)); el("envL").textContent = e[1]; set("envL","fill", e[2] === 2 ? "#c71f37" : e[2] === 1 ? "#1d7a4f" : "#073c73"); set("envF","opacity", e[2] ? 0 : 1); }
+ const act = active(t);
+ for (const k of ["cash","pub","bus","sub","note"]) { set("gt-"+k,"opacity", act === k ? 1 : 0); set("gb-"+k,"opacity", act === k ? 1 : 0); }
+}
+let wN = -1, rN = -1;
+function renderWh() {
+ const off = gt >= 91 && gt < 95;
+ el("wDot").className = "dot" + (off ? " off" : ""); el("wSt").textContent = off ? "Offline: not listening" : "Listening to Salesforce";
+ const r = WROWS.filter(x => gt >= x[0]).length, shipped = gt >= 100;
+ if (r * 2 + shipped !== rN) {
+  rN = r * 2 + shipped;
+  el("wRows").innerHTML = WROWS.slice(0,r).reverse().map(x => `<tr><td class="mono">${x[1]}</td><td>${x[2]}</td><td><span class="sb ${x[3]}">${x[4]}</span><small>${x[5]}</small></td><td>${x[1] === "ORD-3001" && shipped ? '<span class="sb ship">Shipped</span><small>Salesforce told: 200</small>' : '<span class="sb pick">To pick</span>'}</td></tr>`).join("") || '<tr><td colspan="4" style="color:#5f6b76">Nothing to pick yet.</td></tr>';
+ }
+ const n = WLOG.filter(x => gt >= x[0]).length;
+ if (n !== wN) { wN = n; el("wLog").innerHTML = WLOG.slice(0,n).reverse().map(x => `<div><i class="${x[1]}">${x[2]}</i><span>${x[3]}</span></div>`).join(""); }
+}
+function render() {
+ renderStage();
+ for (const [id,a,b] of SCENES) el(id).classList.toggle("on", gt >= a && gt < b);
+ if (gt >= 80 && gt < 102) renderWh();
+ document.querySelectorAll("#scA .row").forEach(r => r.classList.toggle("show", gt >= +r.dataset.at));
+ const sh = SHOTS.reduce((a,x) => gt >= x[0] ? x : a, SHOTS[0]);
+ const hl = el("shotHl").style; [hl.left,hl.top,hl.width,hl.height] = sh[1].map(v => v + "%");
+ el("shotLbl").textContent = sh[2];
+ el("seek").value = gt; el("fill").style.width = (gt/DUR*100) + "%";
+ el("time").textContent = fmt(gt) + " / 2:00";
+ const ci = CH.reduce((a,c,i) => gt >= c.t ? i : a, 0);
+ document.querySelectorAll(".ch").forEach((c,i) => c.classList.toggle("on", i === ci));
+ const idx = BASE.findIndex(c => gt >= c[0] && gt < c[1]), i2 = idx < 0 ? BASE.length-1 : idx;
+ if (i2 !== capIdx) { capIdx = i2; el("cap").textContent = caption(i2); }
+}
+function tick(now) {
+ if (!playing) return;
+ gt = Math.min(DUR, gt + Math.min(.1,(now-last)/1000)); last = now;
+ if (stopAt !== null && gt >= stopAt) { gt = stopAt; stopAt = null; render(); pause(); return; }
+ render();
+ if (gt >= DUR) { pause(); return; }
+ requestAnimationFrame(tick);
+}
+function play(until) { if (gt >= DUR) seek(0); stopAt = until ?? null; playing = true; last = performance.now(); el("play").textContent = "Pause"; el("play").setAttribute("aria-label","Pause"); requestAnimationFrame(tick); }
+function pause() { playing = false; stopAt = null; el("play").textContent = gt >= DUR ? "Replay" : "Play"; el("play").setAttribute("aria-label","Play"); }
+function seek(s) { gt = Math.max(0,Math.min(DUR,s)); capIdx = -1; render(); }
+function setMode(m) { mode = m; document.querySelectorAll("#mode button").forEach(x => x.setAttribute("aria-pressed", x.dataset.m === m)); }
+const START = {normal:P, offline:P+12, rollback:P+8, duplicate:P+16};
+function runCase(m) { setMode(m); seek(START[m]); play(P+42); if (innerWidth <= 900) el("stage").scrollIntoView({behavior:"smooth",block:"nearest"}); }
+
+el("chapters").innerHTML = CH.map((c,i) => `<article class="tkt ch" data-i="${i}"><div class="stub"><span>${c.s}</span><span>${i === CH.length-1 ? "LIVE" : "#" + (170+i)}</span></div><h3>${c.h}</h3>${c.b}<button class="go" data-play="${i}">Play this part</button></article>`).join("");
+el("ticks").innerHTML = CH.slice(1).map(c => `<i class="tick" style="left:${c.t/DUR*100}%"></i>`).join("");
+el("trans").innerHTML = BASE.map(c => `<p><b class="mono">${fmt(c[0])}</b> ${c[2]}</p>`).join("");
+el("cheat").innerHTML = CHEAT.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td><code>${r[2]}</code></td></tr>`).join("");
+
+el("play").onclick = () => playing ? pause() : play();
+el("seek").oninput = e => seek(+e.target.value);
+el("mode").onclick = e => { const b = e.target.closest("button"); if (b) runCase(b.dataset.m); };
+el("chapters").onclick = e => {
+ const b = e.target.closest("button"); if (!b) return;
+ if (b.dataset.m) return runCase(b.dataset.m);
+ const c = CH[+b.dataset.play]; setMode("normal"); seek(c.t); play(c.end);
+};
+const io = new IntersectionObserver(es => {
+ if (!userScrolled) return;
+ for (const en of es) if (en.isIntersecting && !(playing && stopAt === null)) { const c = CH[+en.target.dataset.i]; if (gt < c.t || gt >= c.end) { setMode("normal"); seek(c.t); play(c.end); } }
+}, {rootMargin:"-45% 0px -45% 0px"});
+document.querySelectorAll(".ch").forEach(c => io.observe(c));
+addEventListener("scroll", () => { userScrolled = true; }, {passive:true, once:true});
+
+const dlg = el("dlg");
+function showInfo(k) {
+ pause(); const d = INFO[k];
+ el("dK").textContent = d.k; el("dT").textContent = d.t;
+ const b = el("dB"); b.innerHTML = "";
+ const p1 = document.createElement("p"); p1.innerHTML = '<span class="tag t-k">Kitchen</span>'; p1.append(d.r);
+ const p2 = document.createElement("p"); p2.innerHTML = '<span class="tag t-s">Salesforce</span>'; p2.append(d.s);
+ const pre = document.createElement("pre"); pre.textContent = d.c;
+ b.append(p1,p2,pre);
+ if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open","");
+}
+document.querySelectorAll(".hot").forEach(h => h.onclick = () => showInfo(h.dataset.k));
+el("dX").onclick = () => dlg.close ? dlg.close() : dlg.removeAttribute("open");
+dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+document.addEventListener("keydown", e => {
+ if (e.target.closest("input,textarea") || dlg.open) return;
+ if (e.code === "Space" && !e.target.closest("button")) { e.preventDefault(); playing ? pause() : play(); }
+ if (e.key === "ArrowRight") seek(gt+5);
+ if (e.key === "ArrowLeft") seek(gt-5);
+});
+
+/* the kitchen simulator */
+const ORDERS = [["ORD-4101","Kettle House"],["ORD-4102","Leaf & Ladle"],["ORD-4103","Brew Room"],["ORD-4104","Chai Point"],["ORD-4105","Tea Trunk"],["ORD-4106","Bluebird Cafe"]];
+let K;
+function kReset() { K = {next:180, done:179, away:false, rail:[], seen:[], oi:0, c:{pub:0,del:0,ign:0,vd:0}, log:[]}; slog("sf","Kitchen open. Warehouse subscribed from Replay ID …179."); kDraw(); }
+function slog(cls,txt) { K.log.unshift([cls,txt]); K.log = K.log.slice(0,40); }
+const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function kDraw() {
+ el("rail").innerHTML = K.rail.map(r => `<div class="st${r.cls ? " " + r.cls : ""}"><b>#${r.n}</b>${esc(r.o)}<br>${esc(r.c)}</div>`).join("") || '<span style="color:#9aa3ad;font-size:14px">No tickets waiting.</span>';
+ el("rWait").textContent = K.rail.filter(r => !r.cls).length + " waiting";
+ el("bookN").textContent = "#" + K.done;
+ const cs = el("cookSt"); cs.textContent = K.away ? "On break. Tickets wait on the rail, kept for 72 hours." : "At the pass, taking tickets as they land."; cs.className = K.away ? "away" : "";
+ el("sBreak").firstChild.textContent = K.away ? "Cook comes back" : "Cook goes on break";
+ el("sBreak").querySelector("small").textContent = K.away ? "Subscribe from the last Replay ID" : "Warehouse offline";
+ el("sDup").disabled = !K.seen.length;
+ el("cPub").textContent = K.c.pub; el("cDel").textContent = K.c.del; el("cIgn").textContent = K.c.ign; el("cVoid").textContent = K.c.vd;
+ el("sLog").innerHTML = K.log.map(l => `<div class="${l[0]}">${l[1]}</div>`).join("");
+}
+function take(r, replayed) {
+ r.cls = "gone"; kDraw();
+ setTimeout(() => {
+  K.rail = K.rail.filter(x => x !== r);
+  if (K.seen.includes(r.n)) { K.c.ign++; slog("wh",`Warehouse ← …${r.n} again. <em>EventUuid already seen → ignored.</em>`); }
+  else { K.seen.push(r.n); K.done = Math.max(K.done, r.n); K.c.del++; slog("wh",`Warehouse ← …${r.n} ${esc(r.o)}${replayed ? " (replayed)" : ""}. Added to pick list. <em>Saved replayId …${r.n}.</em>`); }
+  kDraw();
+ }, 600);
+}
+el("sPay").onclick = () => {
+ const [o,c] = ORDERS[K.oi++ % ORDERS.length], n = K.next++;
+ slog("sf",`UPDATE ${o} Status = Paid <em>· trigger → EventBus.publish() queued</em>`);
+ slog("sf",`COMMIT · saved in 40 ms · event …${n} on the bus <em>· user moves on</em>`);
+ K.c.pub++; const r = {n,o,c}; K.rail.push(r); kDraw();
+ if (!K.away) setTimeout(() => take(r), 900);
+};
+el("sVoid").onclick = () => {
+ const [o,c] = ORDERS[K.oi++ % ORDERS.length];
+ slog("sf",`UPDATE ${o} Status = Paid <em>· publish() queued</em>`);
+ slog("bad",`Validation fails → Database.rollback. <em>Publish After Commit: event discarded, never sent.</em>`);
+ K.c.vd++; const r = {n:"VOID",o,c,cls:"void"}; K.rail.push(r); kDraw();
+ setTimeout(() => { K.rail = K.rail.filter(x => x !== r); kDraw(); }, 1600);
+};
+el("sBreak").onclick = () => {
+ K.away = !K.away;
+ if (K.away) { slog("wh",`Warehouse offline. Last processed …${K.done}.`); kDraw(); return; }
+ const waiting = K.rail.filter(r => !r.cls);
+ slog("wh",`Warehouse back. Subscribe from …${K.done} → ${waiting.length} event${waiting.length === 1 ? "" : "s"} to catch up.`);
+ kDraw(); waiting.forEach((r,i) => setTimeout(() => take(r, true), 500 + i*700));
+};
+el("sDup").onclick = () => {
+ const n = K.seen[K.seen.length-1]; slog("sf",`Bus redelivers …${n} <em>(reconnect or replay -2)</em>`);
+ const r = {n,o:"same event",c:"again",cls:"dup"}; K.rail.push(r); kDraw();
+ setTimeout(() => take(r), 1100);
+};
+el("sReset").onclick = kReset;
+kReset();
+el("sPay").click(); setTimeout(() => { el("sBreak").click(); el("sPay").click(); }, 1700);
+
+/* quiz */
+const answered = {};
+el("quiz").innerHTML = QUIZ.map((q,i) => `<div class="tkt q" data-i="${i}"><div class="stub"><span>TICKET ${i+1}</span><span>?</span></div><p>${q.q}</p>${q.o.map((o,j) => `<button class="opt" data-j="${j}">${o}</button>`).join("")}<div class="fb"></div></div>`).join("");
+el("quiz").onclick = e => {
+ const b = e.target.closest(".opt"); if (!b) return;
+ const box = b.closest(".q"), i = +box.dataset.i, q = QUIZ[i], j = +b.dataset.j;
+ if (answered[i] !== undefined) return;
+ answered[i] = j === q.a;
+ box.querySelectorAll(".opt").forEach((o,k) => { if (k === q.a) o.classList.add("right"); else if (k === j) o.classList.add("wrong"); });
+ box.querySelector(".fb").textContent = (j === q.a ? "Correct. " : "Not quite. ") + q.e;
+ if (Object.keys(answered).length === QUIZ.length) { const s = Object.values(answered).filter(Boolean).length; el("score").textContent = `You scored ${s} of ${QUIZ.length}. ` + (s === QUIZ.length ? "Ready for event-driven updates." : "Replay the cases above and try again."); }
+};
+render();
+}
+</script>
+</body>
+</html>

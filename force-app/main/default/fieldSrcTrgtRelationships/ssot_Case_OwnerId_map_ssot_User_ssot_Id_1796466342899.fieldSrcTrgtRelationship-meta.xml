@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FieldSrcTrgtRelationship xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <definitionCreationType>Standard</definitionCreationType>
+    <lookupFieldName>ssot__Case__dlm.rel_1796466342899_end__c</lookupFieldName>
+    <masterLabel>ssot_Case_OwnerId_map_ssot_User_ssot_Id_1796466342899</masterLabel>
+    <owner>DataCloud</owner>
+    <relationshipCardinality>ManyToOne</relationshipCardinality>
+    <sourceFieldName>ssot__Case__dlm.OwnerId__c</sourceFieldName>
+    <targetEntity xsi:nil="true"/>
+    <targetFieldName>ssot__User__dlm.ssot__Id__c</targetFieldName>
+</FieldSrcTrgtRelationship>

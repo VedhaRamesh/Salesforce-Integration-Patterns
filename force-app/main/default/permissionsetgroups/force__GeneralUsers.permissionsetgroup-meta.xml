@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSetGroup xmlns="http://soap.sforce.com/2006/04/metadata">
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>GeneralUsers</label>
+    <permissionSets>force__AISearchUser</permissionSets>
+    <permissionSets>force__AbridgedEmailBuilder</permissionSets>
+    <permissionSets>force__AccessMerchantPayments</permissionSets>
+    <permissionSets>force__CallCoachingUserPsl</permissionSets>
+    <permissionSets>force__CommerceStarterApp</permissionSets>
+    <permissionSets>force__EasyProductWithPriceUser</permissionSets>
+    <permissionSets>force__EasySuitesInvoicingUser</permissionSets>
+    <permissionSets>force__EinsteinCopilotReviewMyDay</permissionSets>
+    <permissionSets>force__EinsteinGPTGetProductPricing</permissionSets>
+    <permissionSets>force__EinsteinGPTPromptTemplateUser</permissionSets>
+    <permissionSets>force__EinsteinGPTSalesEmails</permissionSets>
+    <permissionSets>force__EinsteinGPTSalesSummaries</permissionSets>
+    <permissionSets>force__EinsteinSendMeetingRequestCopilot</permissionSets>
+    <permissionSets>force__EinsteinServiceInnovations</permissionSets>
+    <permissionSets>force__HighVelocitySalesQuickCadenceCreator</permissionSets>
+    <permissionSets>force__SalesforceMeetings</permissionSets>
+    <permissionSets>force__ServiceLightningKnowledgeManager</permissionSets>
+    <permissionSets>force__StarterMarketingApp</permissionSets>
+    <permissionSets>force__StarterSalesApp</permissionSets>
+    <permissionSets>force__StarterServiceApp</permissionSets>
+    <permissionSets>force__SuitesDataLibrary</permissionSets>
+    <permissionSets>force__UnifiedMarketingStarterUserPermSet</permissionSets>
+    <permissionSets>force__UnifiedMarketingUserPermSet</permissionSets>
+    <permissionSets>force__UseRecordEngagementActions</permissionSets>
+    <status>Updated</status>
+</PermissionSetGroup>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FieldSrcTrgtRelationship xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <definitionCreationType>Standard</definitionCreationType>
+    <lookupFieldName>ssot__FlowVersionOccurrence__dlm.rel_1796465593999_end__c</lookupFieldName>
+    <masterLabel>ssot_FlowVersionOccurrence_ssot_FlowVersionId_map_ssot_FlowVersion_ssot_Id_1796465593999</masterLabel>
+    <owner>DataCloud</owner>
+    <relationshipCardinality>ManyToOne</relationshipCardinality>
+    <sourceFieldName>ssot__FlowVersionOccurrence__dlm.ssot__FlowVersionId__c</sourceFieldName>
+    <targetEntity xsi:nil="true"/>
+    <targetFieldName>ssot__FlowVersion__dlm.ssot__Id__c</targetFieldName>
+</FieldSrcTrgtRelationship>

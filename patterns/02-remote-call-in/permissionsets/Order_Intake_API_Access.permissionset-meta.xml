@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Pattern 2: what the external Order Management System may do. Assign to the integration (run-as) user of the External Client App.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Order Intake API Access</label>
+    <classAccesses><apexClass>OrderIntakeApi</apexClass><enabled>true</enabled></classAccesses>
+    <fieldPermissions><editable>true</editable><field>Account.External_Id__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>Customer_Order__c.Account__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>Customer_Order__c.Amount__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>Customer_Order__c.Last_Synced__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>Customer_Order__c.Order_Date__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>Customer_Order__c.Order_Number__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>false</editable><field>Customer_Order__c.Sent_To_Warehouse__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>Customer_Order__c.Source_System__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>Customer_Order__c.Status__c</field><readable>true</readable></fieldPermissions>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>Account</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>Customer_Order__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+    <tabSettings><tab>Customer_Order__c</tab><visibility>Visible</visibility></tabSettings>
+</PermissionSet>
